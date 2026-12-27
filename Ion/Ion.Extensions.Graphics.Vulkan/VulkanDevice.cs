@@ -180,6 +180,17 @@ public sealed unsafe class VulkanDevice : IGraphicsDevice
 
 	internal FrameSlot CurrentFrame => _frames[FrameIndex];
 
+	private static readonly Lock LoaderLock = new();
+
+	/// <summary>
+	/// Loads the Vulkan API. Silk.NET's native library resolver is not thread-safe (it can throw "Collection was modified"
+	/// when two threads load at once, as parallel tests do), so Ion's loads take turns.
+	/// </summary>
+	private static Vk LoadApi()
+	{
+		lock (LoaderLock) return Vk.GetApi();
+	}
+
 	/// <summary>
 	/// Whether a Vulkan driver with at least one device is available (headless, no surface). Used by tests to skip on
 	/// machines without Vulkan.
@@ -188,7 +199,7 @@ public sealed unsafe class VulkanDevice : IGraphicsDevice
 	{
 		try
 		{
-			var vk = Vk.GetApi();
+			var vk = LoadApi();
 			var appInfo = new ApplicationInfo { SType = StructureType.ApplicationInfo, ApiVersion = Vk.Version11 };
 			var info = new InstanceCreateInfo { SType = StructureType.InstanceCreateInfo, PApplicationInfo = &appInfo };
 			if (vk.CreateInstance(in info, null, out var instance) != Result.Success) return false;
@@ -210,7 +221,7 @@ public sealed unsafe class VulkanDevice : IGraphicsDevice
 	public static VulkanDevice Create(VulkanDeviceOptions options, ILogger? logger = null)
 	{
 		logger ??= NullLogger.Instance;
-		var vk = Vk.GetApi();
+		var vk = LoadApi();
 
 		// Instance extensions and layers.
 		var available = EnumerateInstanceExtensions(vk);
