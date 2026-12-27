@@ -6,7 +6,18 @@ using static Ion.Extensions.Audio.Tests.AudioTestUtils;
 
 namespace Ion.Extensions.Audio.Tests;
 
+/// <summary>
+/// Runs the streaming tests on their own: the footprint test measures the managed heap, which is the whole process's, so
+/// sounds and buffers held by test classes running beside it would count as the track's.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class StreamingCollection
+{
+	public const string Name = "Streaming";
+}
+
 /// <summary>Streamed sounds: long tracks decoded while they play, with a small fixed footprint, loops and seeks.</summary>
+[Collection(StreamingCollection.Name)]
 public sealed class StreamingTests : IDisposable
 {
 	private readonly string _root = Directory.CreateTempSubdirectory("ion-audio-stream").FullName;
