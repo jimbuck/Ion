@@ -72,11 +72,15 @@ public class ConvergenceTests(ITestOutputHelper output)
 		return new Session { Server = server, Client = client };
 	}
 
+	// The handshake's first messages can take seconds on a cold CI runner (Windows especially); these tests check the
+	// outcome, not the 5-second default.
+	private const string SlowRunnerHandshake = "--Ion:Network:HandshakeTimeout=00:00:30";
+
 	internal static Session Udp()
 	{
-		var server = Host(null, "--Ion:Headless=true", "--Ion:Network:Mode=Server", "--Ion:Network:Bind=127.0.0.1", "--Ion:Network:Port=0", "--Ion:Network:JoinSecret=breakout").Start();
+		var server = Host(null, "--Ion:Headless=true", "--Ion:Network:Mode=Server", "--Ion:Network:Bind=127.0.0.1", "--Ion:Network:Port=0", "--Ion:Network:JoinSecret=breakout", SlowRunnerHandshake).Start();
 		var port = server.Get<NetworkSession>().Transport!.LocalPort.ToString(CultureInfo.InvariantCulture);
-		var client = Host(null, "--Ion:Headless=true", "--Ion:Network:Mode=Client", "--Ion:Network:Connect=127.0.0.1", "--Ion:Network:Port=" + port, "--Ion:Network:JoinSecret=breakout").Start();
+		var client = Host(null, "--Ion:Headless=true", "--Ion:Network:Mode=Client", "--Ion:Network:Connect=127.0.0.1", "--Ion:Network:Port=" + port, "--Ion:Network:JoinSecret=breakout", SlowRunnerHandshake).Start();
 
 		// Real sockets: give LiteNetLib's threads a moment per frame, like a real frame would.
 		return new Session { Server = server, Client = client, AfterFrame = () => Thread.Sleep(1) };
@@ -84,9 +88,9 @@ public class ConvergenceTests(ITestOutputHelper output)
 
 	internal static Session WebSocket()
 	{
-		var server = Host(null, "--Ion:Headless=true", "--Breakout:Transport=websocket", "--Ion:Network:Mode=Server", "--Ion:Network:Bind=127.0.0.1", "--Ion:Network:Port=0", "--Ion:Network:JoinSecret=breakout").Start();
+		var server = Host(null, "--Ion:Headless=true", "--Breakout:Transport=websocket", "--Ion:Network:Mode=Server", "--Ion:Network:Bind=127.0.0.1", "--Ion:Network:Port=0", "--Ion:Network:JoinSecret=breakout", SlowRunnerHandshake).Start();
 		var port = server.Get<NetworkSession>().Transport!.LocalPort.ToString(CultureInfo.InvariantCulture);
-		var client = Host(null, "--Ion:Headless=true", "--Breakout:Transport=websocket", "--Ion:Network:Mode=Client", "--Ion:Network:Connect=127.0.0.1", "--Ion:Network:Port=" + port, "--Ion:Network:JoinSecret=breakout").Start();
+		var client = Host(null, "--Ion:Headless=true", "--Breakout:Transport=websocket", "--Ion:Network:Mode=Client", "--Ion:Network:Connect=127.0.0.1", "--Ion:Network:Port=" + port, "--Ion:Network:JoinSecret=breakout", SlowRunnerHandshake).Start();
 		return new Session { Server = server, Client = client, AfterFrame = () => Thread.Sleep(1) };
 	}
 
@@ -185,7 +189,8 @@ public class ConvergenceTests(ITestOutputHelper output)
 		var client = session.Client;
 		var server = session.Server;
 		// Connecting is bounded by time, not frames: a cold CI runner can take seconds to open the first WebSocket.
-		Assert.True(RunUntil(session, () => client.Get<INetworkSession>().State == NetworkState.Connected, TimeSpan.FromSeconds(30)), "the client did not connect");
+		var net = client.Get<INetworkSession>();
+		Assert.True(RunUntil(session, () => net.State == NetworkState.Connected, TimeSpan.FromSeconds(30)), $"the client did not connect ({net.State}, {net.DisconnectReason})");
 
 		// The menu counts down once the client joined; then both load the level (each on its own) and converge in it.
 		Assert.True(RunUntil(session, () => Level(client) is not null && Level(server) is not null && Converged(session, out _), 300), "the client never got the level");

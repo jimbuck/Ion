@@ -14,7 +14,11 @@ namespace Ion.Extensions.Networking.Tests;
 [Trait(CATEGORY, E2E)]
 public class WebSocketTransportTests
 {
-	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+	// Ceilings, not expectations (locally these tests take ~100 ms): the first WebSocket handshake can take seconds on a
+	// cold CI runner, so the handshake timeout is raised from its 5-second default too.
+	private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
+
+	private static readonly TimeSpan SlowRunnerHandshake = TimeSpan.FromSeconds(30);
 
 	private static bool Until(Func<bool> condition, Action pump)
 	{
@@ -158,9 +162,9 @@ public class WebSocketTransportTests
 	public void TheHandshakeAndReplicationWorkOverWebSockets(string serverSecret, string clientSecret, DisconnectReason expected)
 	{
 		var clock = new StopwatchClock();
-		using var server = new WebSocketPeer(clock, new NetworkConfig { Mode = NetworkMode.Server, Port = 0, TickRate = 60, JoinSecret = serverSecret });
+		using var server = new WebSocketPeer(clock, new NetworkConfig { Mode = NetworkMode.Server, Port = 0, TickRate = 60, JoinSecret = serverSecret, HandshakeTimeout = SlowRunnerHandshake });
 		server.Session.Start();
-		using var client = new WebSocketPeer(clock, new NetworkConfig { Mode = NetworkMode.Client, Port = server.Transport.LocalPort, TickRate = 60, JoinSecret = clientSecret });
+		using var client = new WebSocketPeer(clock, new NetworkConfig { Mode = NetworkMode.Client, Port = server.Transport.LocalPort, TickRate = 60, JoinSecret = clientSecret, HandshakeTimeout = SlowRunnerHandshake });
 		client.Session.Start();
 
 		void Pump()
@@ -169,7 +173,7 @@ public class WebSocketTransportTests
 			client.Frame();
 		}
 
-		Assert.True(Until(() => client.Session.State is NetworkState.Connected or NetworkState.Disconnected, Pump));
+		Assert.True(Until(() => client.Session.State is NetworkState.Connected or NetworkState.Disconnected, Pump), $"client {client.Session.State}");
 		Assert.Equal(expected, client.Session.DisconnectReason);
 		if (expected != DisconnectReason.None)
 		{
