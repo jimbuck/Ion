@@ -50,9 +50,9 @@ jobs:
     needs: preflight
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Unit Tests & E2E Tests
@@ -64,12 +64,12 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0 # the commits and tags since the last release
         persist-credentials: false
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Set the version and the changelog
@@ -88,7 +88,7 @@ jobs:
     - name: Pack and check the packages
       shell: pwsh
       run: build/check-packages.ps1 -Pack
-    - uses: actions/upload-artifact@v5
+    - uses: actions/upload-artifact@v7
       with:
         name: release
         path: |
@@ -110,14 +110,14 @@ jobs:
       VERSION: ${{ needs.pack.outputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
-    - uses: actions/download-artifact@v5
+    - uses: actions/download-artifact@v8
       with:
         name: release
         path: release
