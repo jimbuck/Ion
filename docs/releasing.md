@@ -21,6 +21,9 @@ The options:
 | Prerelease | On by default. `0.3.0-preview.1`, then `0.3.0-preview.2`, and so on. Turn it off for `0.3.0`. |
 | Version | Empty works out the version from the conventional commits since the last release: `feat` raises the minor version, `fix` the patch. Fill it in to choose another one. |
 
+Versionize counts `feat`, not `feature`, as a minor change, but the pull request title check only accepts `feature`. When a pull
+request adds a feature, change the squash commit title to `feat: ...` while merging, or fill in Version.
+
 If the publish job stops partway, use **Re-run failed jobs** on the same run. It uses the same packages and skips what is
 already published.
 
