@@ -184,7 +184,8 @@ public class ConvergenceTests(ITestOutputHelper output)
 	{
 		var client = session.Client;
 		var server = session.Server;
-		Assert.True(RunUntil(session, () => client.Get<INetworkSession>().State == NetworkState.Connected, 300), "the client did not connect");
+		// Connecting is bounded by time, not frames: a cold CI runner can take seconds to open the first WebSocket.
+		Assert.True(RunUntil(session, () => client.Get<INetworkSession>().State == NetworkState.Connected, TimeSpan.FromSeconds(30)), "the client did not connect");
 
 		// The menu counts down once the client joined; then both load the level (each on its own) and converge in it.
 		Assert.True(RunUntil(session, () => Level(client) is not null && Level(server) is not null && Converged(session, out _), 300), "the client never got the level");
@@ -242,6 +243,18 @@ public class ConvergenceTests(ITestOutputHelper output)
 	private static bool RunUntil(Session session, Func<bool> condition, int maxFrames)
 	{
 		for (var i = 0; i < maxFrames; i++)
+		{
+			if (condition()) return true;
+			session.Step();
+		}
+
+		return condition();
+	}
+
+	private static bool RunUntil(Session session, Func<bool> condition, TimeSpan timeout)
+	{
+		var watch = System.Diagnostics.Stopwatch.StartNew();
+		while (watch.Elapsed < timeout)
 		{
 			if (condition()) return true;
 			session.Step();
