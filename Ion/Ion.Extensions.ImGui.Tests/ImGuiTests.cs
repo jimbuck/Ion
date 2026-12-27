@@ -160,7 +160,7 @@ public sealed unsafe class ImGuiTests
 		return data;
 	}
 
-	[Theory, Trait(CATEGORY, E2E)]
+	[RenderingTheory, Trait(CATEGORY, E2E)]
 	[MemberData(nameof(Backends))]
 	public void ImGuiIsDrawnOnTopOfTheSprites(GraphicsBackend backend)
 	{
@@ -197,5 +197,17 @@ public sealed unsafe class ImGuiTests
 		// The button's face (ImGui's blue).
 		var button = shot.GetPixel((int)((window.Min.X + window.Max.X) / 2), (int)window.Min.Y + 2);
 		Assert.True(button.B > button.R, $"button {button}");
+	}
+}
+
+/// <summary>
+/// A theory over the rendering backends this machine has; skipped when it has none (a CI runner without a GPU driver),
+/// where an empty <see cref="ImGuiTests.Backends"/> would otherwise fail with "No data found".
+/// </summary>
+public sealed class RenderingTheoryAttribute : TheoryAttribute
+{
+	public RenderingTheoryAttribute()
+	{
+		if (!RenderingEnvironment.HasVulkan && !RenderingEnvironment.HasHeadlessGles) Skip = "No Vulkan or headless OpenGL ES driver (install Mesa lavapipe: mesa-vulkan-drivers).";
 	}
 }
