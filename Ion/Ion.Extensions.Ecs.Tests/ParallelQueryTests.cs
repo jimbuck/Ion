@@ -83,8 +83,14 @@ public class ParallelQueryTests
 		Assert.True(step > 0);
 		Assert.Equal(300_000, checkedCount);
 
-		// Split over the pool's workers (on a machine with more than one).
-		if (Environment.ProcessorCount > 1) Assert.True(mover.Threads.Count > 1, $"{mover.Threads.Count} thread");
+		// Split over the pool's workers (on a machine with more than one). Parallel.For does not promise a worker joins any
+		// one loop: on a small, cold runner the calling thread can finish every chunk before the pool wakes. Give it a few
+		// more steps (the threads add up across steps).
+		if (Environment.ProcessorCount > 1)
+		{
+			for (var i = 0; i < 50 && mover.Threads.Count < 2; i++) host.Step();
+			Assert.True(mover.Threads.Count > 1, $"{mover.Threads.Count} thread");
+		}
 	}
 
 	[Fact]
