@@ -131,19 +131,33 @@ public sealed class CompanionTests : IDisposable
 				sockets.Add(socket);
 			}
 
-			// One deadline for the whole wait: a cancelled receive aborts a ClientWebSocket (losing the close status), so a
-			// short per-receive timeout failed whenever the game thread was slower than it (a loaded machine).
+			// The server answers the upgrade before the game thread sees the phone, so the last two phones can reach the
+			// game in either order: whichever comes fourth is turned away, not necessarily the fourth socket. Read every
+			// socket until one is closed. One deadline for the whole wait: a cancelled receive aborts a ClientWebSocket
+			// (losing the close status), so a short per-receive timeout failed whenever the game thread was slow.
 			using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+			var reads = sockets.Select(socket => Task.Run(async () =>
+			{
+				var buffer = new byte[256];
+				while (socket.State == WebSocketState.Open) await socket.ReceiveAsync(buffer, wait.Token);
+				return socket;
+			})).ToList();
+			Task<ClientWebSocket>? closed = null;
 			try
 			{
-				while (sockets[3].State == WebSocketState.Open) await sockets[3].ReceiveAsync(new byte[256], wait.Token);
+				closed = await Task.WhenAny(reads).WaitAsync(wait.Token);
 			}
 			catch (OperationCanceledException)
 			{
 			}
 
-			Assert.Equal((WebSocketCloseStatus)1013, sockets[3].CloseStatus);
-			Assert.Equal(3, Game.Controllers);
+			// Read before the other receives are cancelled (which aborts them and so disconnects those phones).
+			var controllers = Game.Controllers;
+			Assert.NotNull(closed);
+			Assert.Equal((WebSocketCloseStatus)1013, (await closed).CloseStatus);
+			Assert.Equal(1, sockets.Count(socket => socket.CloseStatus is not null));
+			Assert.Equal(3, controllers);
+			wait.Cancel();
 		}
 		finally
 		{
