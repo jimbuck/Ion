@@ -158,8 +158,11 @@ Across processor architectures (measured under QEMU, see the benchmark folder):
 
   Shipping those builds for every RID from CI (and so cross-architecture lockstep out of the box) is the open item.
 - **BepuPhysics:** deterministic across architectures at equal `Vector<float>` width (4 lanes: arm64, NativeAOT on x64,
-  or the JIT with `DOTNET_MaxVectorTBitWidth=128`, all `0x0987708E02C11079`; 8 lanes: the JIT on AVX2,
-  `0x0A315BD5EFFEF90B`). A game that needs cross-machine replays on x64 JIT and arm64 pins the width to 128 bits.
+  or the JIT with `DOTNET_MaxVectorTBitWidth=128`, all `0x11FB41396A9BEC53`; 8 lanes: the JIT on AVX2,
+  `0x5ECD45E139AF8527`). A game that needs cross-machine replays on x64 JIT and arm64 pins the width to 128 bits.
+  The hashes also depend on Ion's component layout: a change to a physics component's size (the `Mesh` field of
+  `Collider3D`, for example) changes how many entities fit in an Arch chunk, so the order the bodies are found in and
+  the goldens with it. Re-record the goldens when that happens; replays stay identical within one build.
 
 ## 8. Not done
 

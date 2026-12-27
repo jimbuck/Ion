@@ -157,8 +157,8 @@ bodies in bundles of `Vector<float>.Count` lanes, so the vector width is part of
 
 | Vector width | Where you get it | 3D replay hash (10,000 steps) |
 |---|---|---|
-| 4 lanes (128-bit) | arm64 (NEON), NativeAOT on x64 (its default instruction set has no AVX), or the JIT with `DOTNET_MaxVectorTBitWidth=128` | `0x0987708E02C11079` |
-| 8 lanes (256-bit) | the JIT on an AVX2 machine | `0x0A315BD5EFFEF90B` |
+| 4 lanes (128-bit) | arm64 (NEON), NativeAOT on x64 (its default instruction set has no AVX), or the JIT with `DOTNET_MaxVectorTBitWidth=128` | `0x11FB41396A9BEC53` |
+| 8 lanes (256-bit) | the JIT on an AVX2 machine | `0x5ECD45E139AF8527` |
 
 At equal width, x64 and arm64 agree bit for bit. A game that needs replays shared between x64 JIT builds and arm64 pins
 the width to 128 bits:

@@ -378,10 +378,10 @@ public class Replay3DTests(Xunit.Abstractions.ITestOutputHelper output)
 	}
 
 	/// <summary>The hash with 4-lane vectors (linux-x64 NativeAOT and 128-bit JIT, linux-arm64 NativeAOT under QEMU).</summary>
-	public const ulong GoldenFourLanes = 0x0987708E02C11079;
+	public const ulong GoldenFourLanes = 0x11FB41396A9BEC53;
 
 	/// <summary>The hash with 8-lane vectors (linux-x64 JIT on AVX2).</summary>
-	public const ulong GoldenEightLanes = 0x0A315BD5EFFEF90B;
+	public const ulong GoldenEightLanes = 0x5ECD45E139AF8527;
 
 	[Fact]
 	public void AMultithreadedStepIsDeterministicToo()
