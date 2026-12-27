@@ -12,6 +12,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Rendering3D</RootNamespace>
     <Description>Ion's 3D renderer on the RHI: immediate-mode mesh submission, frustum culling, sorting and instanced batching, a render graph (shadow, depth prepass, opaque, skybox, transparent, 2D overlay), unlit and PBR materials, directional shadows, glTF 2.0 models, primitive meshes and cube maps.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleToSuffix Include=".Tests" />

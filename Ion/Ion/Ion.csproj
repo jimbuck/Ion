@@ -3,6 +3,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <!-- The Ion id is taken on nuget.org by an unrelated package. The assembly and namespace stay Ion. -->
+    <PackageId>IonEngine</PackageId>
+    <Description>The Ion game engine: AddIon()/UseIon() set up windowing, input, 2D and 3D rendering, audio, assets, scenes, coroutines, metrics and the remote protocol, or run the same game headless. Reference this package to make a game.</Description>
   </PropertyGroup>
   <ItemGroup>
     <!-- The Ion schedule generator: intercepts this project's registrations (reflection-free) and summarizes its Use* helpers. -->
@@ -17,17 +21,11 @@
     <ProjectReference Include="..\Ion.Extensions.Windowing.SilkNet\Ion.Extensions.Windowing.SilkNet.csproj" />
     <ProjectReference Include="..\Ion.Extensions.Rendering2D\Ion.Extensions.Rendering2D.csproj" />
     <ProjectReference Include="..\Ion.Extensions.Rendering3D\Ion.Extensions.Rendering3D.csproj" />
-    <ProjectReference Include="..\Ion.Extensions.Scenes.Generators\Ion.Extensions.Scenes.Generators.csproj" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;RuntimeIdentifier;SelfContained" PackAsAnalyzer="true" />
     <ProjectReference Include="..\Ion.Extensions.Scenes\Ion.Extensions.Scenes.csproj" />
     <ProjectReference Include="..\Ion.Extensions.Remote\Ion.Extensions.Remote.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
-  </ItemGroup>
-  <ItemGroup>
-    <!-- Ship the schedule generator as an analyzer of this package, and enable its interceptor namespace in consumers. -->
-    <None Include="..\Ion.Generators\bin\$(Configuration)\netstandard2.0\Ion.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
-    <None Include="buildTransitive\Ion.props" Pack="true" PackagePath="buildTransitive\;build\" />
   </ItemGroup>
 </Project>

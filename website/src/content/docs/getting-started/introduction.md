@@ -82,10 +82,10 @@ public sealed class PlayerSystem(IInputState input, ISpriteBatch sprites)
 
 ## Modules
 
-Ion is a set of packages that build on `Ion.Core`. The `Ion` package bundles the engine core (metrics, assets, graphics
+Ion is a set of packages that build on `Ion.Core`. The `IonEngine` package bundles the engine core (metrics, assets, graphics
 and input, the 2D renderer, audio, scenes, coroutines and the remote protocol) behind a single `AddIon()`/`UseIon()`
 pair, and ships the 3D renderer as well (`AddRendering3D()` turns it on). Everything else is opt-in, and every module
-registers what it depends on. "Part of the core" below means the package comes with `Ion`.
+registers what it depends on. "Part of the core" below means the package comes with `IonEngine`.
 
 | Area | Module (package) | Builder call | Read more |
 |---|---|---|---|

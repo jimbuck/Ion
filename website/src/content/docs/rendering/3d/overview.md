@@ -38,7 +38,7 @@ and submit entities for you (see [With the ECS](#with-the-ecs)). Listing the mod
 (`builder.AddIon().AddRendering3D().AddEcs().AddEcsRendering3D()`) changes nothing: each registration is idempotent.
 
 :::note
-`builder.AddRendering3D()` and `app.UseRendering3D()` are in the `Ion` namespace (the `Ion` package). The lower-level
+`builder.AddRendering3D()` and `app.UseRendering3D()` are in the `Ion` namespace (the `IonEngine` package). The lower-level
 `services.AddRendering3D(config)` in `Ion.Extensions.Rendering3D` registers the renderer alone, without the engine.
 :::
 

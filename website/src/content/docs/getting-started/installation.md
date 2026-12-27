@@ -48,7 +48,7 @@ dotnet tool install -g Ion.Tools
 ion new 2d MyGame
 ```
 
-If `Ion.Tools` is not on a NuGet feed you can reach, pack it from a checkout of the repository and install it from the
+To use an unreleased version, pack the tool from a checkout of the repository and install it from the
 local folder:
 
 ```bash
@@ -95,7 +95,7 @@ usual `-n <Name>` and `-o <dir>` set the name and the folder.
 
 ## 3. Packages or sources
 
-A generated game references the `Ion` package (and `Ion.Testing` in the test project) at the version in
+A generated game references the `IonEngine` package (and `Ion.Testing` in the test project) at the version in
 `Directory.Build.props`:
 
 ```xml title="Directory.Build.props"
@@ -105,16 +105,15 @@ A generated game references the `Ion` package (and `Ion.Testing` in the test pro
 
 When `IonSource` holds the path of an Ion checkout, the projects switch to `ProjectReference`s into that checkout
 (including the `Ion.Generators` analyzer) and import its publishing presets. This is how you work against the latest
-engine, or when the packages are not available on your feed:
+engine:
 
 ```bash
 ion new ecs Arena --ion-source ~/src/Ion
 ```
 
-:::caution[The repository does not publish packages from CI]
-The repository's workflows build, test and publish samples but do not push NuGet packages (`npm run pack` writes them
-to `artifacts/packages` locally). If `dotnet restore` cannot find `Ion` 0.3.0, create the game with `--ion-source` (or
-set `IonSource` in `Directory.Build.props` by hand) and point it at a clone of the repository.
+:::note[The package is IonEngine, the namespace is Ion]
+An unrelated package has the id `Ion` on nuget.org, so do not add that one. To add the engine to an existing project, run
+`dotnet add package IonEngine`.
 :::
 
 When you reference Ion by `ProjectReference` in a project that was not made from a template, add the generator and its
@@ -182,7 +181,7 @@ ion run --headless --frames 600 --seed 1 --summary out/run.json
 
 | Symptom | Cause and fix |
 |---|---|
-| Restore fails to find `Ion` 0.3.0 | The packages are not on your feed. Recreate the game with `--ion-source <checkout>`. |
+| Restore fails to find `IonEngine` | That version is not on your feed. Recreate the game with `--ion-source <checkout>`. |
 | Build warning `ION014` | The compiler is older than Roslyn 4.12 or `Ion.Generated` is missing from `InterceptorsNamespaces`. The game still runs, on the runtime path. See [Source generators](/Ion/concepts/source-generators/). |
 | The game fails at Init with a Vulkan (or OpenGL ES) error | With `PreferredBackend` `Auto`, Ion probes the backends in platform order and, when none is available, uses the first one so that its own error names what is missing. Update the GPU driver, or force a backend with `--Ion:Graphics:PreferredBackend=OpenGLES`. See [Graphics backends](/Ion/rendering/graphics-backends/). |
 | `FileNotFoundException` for an asset | The file is not copied to the output folder, or its casing differs (Linux and macOS are case-sensitive). The message names the resolved path and any file whose name differs only in casing. |

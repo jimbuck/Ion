@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <Platforms>AnyCPU</Platforms>
+    <IsPackable>true</IsPackable>
+    <Description>The types Ion games and libraries compile against: stages and step attributes, GameTime, IEvents, IInputState, configuration, the schedule model and frame stats.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Core" />

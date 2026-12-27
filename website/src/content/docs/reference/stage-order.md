@@ -25,7 +25,7 @@ The constants live in `StageOrder` in `Ion.Core.Abstractions`
 
 | Constant | Value | Stage(s) | Used by |
 |---|---|---|---|
-| `EngineSetupFirst` | -1000 | Init, Destroy | First order of the setup band. `RunReportSystem` (the `Ion` package, when `Ion:Run:Screenshot` or `Ion:Run:Summary` is set) runs its Init and Destroy steps here. |
+| `EngineSetupFirst` | -1000 | Init, Destroy | First order of the setup band. `RunReportSystem` (the `IonEngine` package, when `Ion:Run:Screenshot` or `Ion:Run:Summary` is set) runs its Init and Destroy steps here. |
 | `Trace` | -1000 | none | Reserved: the 0.2 trace timer scope. The game loop now records a span per stage itself. |
 | `Window` | -950 | Init, First | `SilkWindowSystem` (`Ion.Extensions.Windowing.SilkNet`): creates the window at Init and pumps its events in First. `NullWindowSystem` (`Ion.Extensions.Graphics.Null`) at Init. |
 | `Input` | -940 | First | `SilkInputSystem` and `NullInputSystem`: the per-frame input snapshot. |
@@ -48,7 +48,7 @@ The constants live in `StageOrder` in `Ion.Core.Abstractions`
 | `EngineTeardownFirst` | 500 | none | First order of the teardown band. |
 | `PhysicsDebugDraw` | 650 | Render | `Physics2DDebugDrawSystem` (sprite batch) and `Physics3DDebugDrawSystem` (3D renderer): collider outlines on top of the game's drawing. |
 | `Ui` | 700 | Render | `UiSystem`: submits the frame's widgets to the sprite batch. |
-| `SceneTransition` | 750 | Render | `SceneFadeSystem` (the `Ion` package): the fade scene transition, over the scene, the game's drawing and the UI. Draw custom transitions here too. |
+| `SceneTransition` | 750 | Render | `SceneFadeSystem` (the `IonEngine` package): the fade scene transition, over the scene, the game's drawing and the UI. Draw custom transitions here too. |
 | `MetricsOverlay` | 800 | Render | `MetricsOverlaySystem`: the overlay stays on top of the UI. |
 | `NetworkSend` | 870 | Last, Destroy | `NetworkSystem`: delta-encode snapshots, pack messages and flush (Last); disconnect peers (Destroy). |
 | `WindowClose` | 900 | Render, Destroy | `SilkWindowSystem` and `NullWindowSystem`: a closed window becomes an exit request (Render). `SilkWindowSystem` also releases the native window here in Destroy. |

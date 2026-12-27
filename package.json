@@ -28,6 +28,7 @@
 		"ion": "dotnet run -c Release --project Ion/Ion.Tools --",
 		"mcp": "dotnet run -c Release --project Ion/Ion.Tools -- mcp",
 		"pack": "dotnet pack Ion.sln -c Release -o artifacts/packages",
+		"check:packages": "pwsh build/check-packages.ps1 -Pack",
 		"pack:tools": "dotnet pack Ion/Ion.Tools -c Release -o artifacts/packages",
 		"pack:templates": "dotnet pack templates/Ion.Templates.csproj -c Release -o artifacts/packages",
 		"install:tools": "npm run pack:tools && dotnet tool update -g Ion.Tools --add-source artifacts/packages",

@@ -170,7 +170,7 @@ It allocates once per type. Systems that know their event types should hold `Eve
 ## The generated bus
 
 Without the generator, `IEvents` is the runtime `EventBus`: one channel per type, created on first use and found through
-a per-type index. With the Ion source generator (on by default when you reference the `Ion` package), the application's
+a per-type index. With the Ion source generator (on by default when you reference the `IonEngine` package), the application's
 `IonApplication.CreateBuilder` call installs a **generated bus** instead:
 
 - one typed channel field per event type the game (or an Ion assembly it references) uses;

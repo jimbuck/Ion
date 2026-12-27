@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Web</RootNamespace>
     <Description>Ion web module abstractions: the [Http] and [WebSocket] endpoint attributes, WebRequest/WebResponse, WebSocket messages, clients and channels, IWebServer, and the generated route table types.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Web" />

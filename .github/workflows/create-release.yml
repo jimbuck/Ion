@@ -1,82 +1,158 @@
 name: Create Release
 
+# Publishes every Ion package to nuget.org. Started by hand (Actions, Create Release, Run workflow); see docs/releasing.md.
+# nuget.org trusts this file by name (trusted publishing), so do not rename it without updating the policy there.
 on:
-  push:
-    branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Dry run (test, pack and check, but publish nothing)
+        type: boolean
+        default: true
+      prerelease:
+        description: Prerelease (0.3.0-preview.1 instead of 0.3.0)
+        type: boolean
+        default: true
+      version:
+        description: Version (leave empty to work it out from the commits)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
-  GH_TOKEN: ${{ secrets.GH_TOKEN }}
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  create-release:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-
-    runs-on: ${{ matrix.os }}
-
+  preflight:
+    runs-on: ubuntu-latest
     steps:
-    - name: Token Setup
-      if: env.GH_TOKEN == ''
-      env: 
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: echo "GH_TOKEN=${GITHUB_TOKEN}" >> $GITHUB_ENV
-    - name: Checkout
-      uses: actions/checkout@v2
-      with:
-        ref: ${{ github.head_ref }}
-        fetch-depth: 0
-        token: ${{ env.GH_TOKEN }}
+    - name: Check the branch and the settings
+      env:
+        DRY_RUN: ${{ inputs.dry-run }}
+        NUGET_USER: ${{ vars.NUGET_USER }}
+      run: |
+        if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+          echo "::error::Releases run from main, not $GITHUB_REF_NAME."; exit 1
+        fi
+        if [[ -z "$NUGET_USER" ]]; then
+          message="The repository variable NUGET_USER (your nuget.org username) is not set. See docs/releasing.md."
+          if [[ "$DRY_RUN" == true ]]; then echo "::warning::$message"; else echo "::error::$message"; exit 1; fi
+        fi
+
+  test:
+    needs: preflight
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v5
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: 10.0.x
-    - name: Restore dependencies
-      run: dotnet restore
-    - name: Restore tools
-      run: dotnet tool restore
-    - name: Build
-      run: dotnet build --configuration Release --no-restore
-    - name: Unit Tests
-      if: ${{ matrix.os != 'windows-latest' }}
-      run: dotnet test --configuration Release --no-build --verbosity normal --filter "Category!=E2E" --collect:"XPlat Code Coverage" --results-directory ./coverage
     - name: Unit Tests & E2E Tests
-      if: ${{ matrix.os == 'windows-latest' }}
-      run: dotnet test --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage --settings coverage.runsettings
-    - name: ReportGenerator
-      uses: danielpalme/ReportGenerator-GitHub-Action@5.1.10
-      if: ${{ matrix.os == 'windows-latest' }}
+      run: dotnet test Ion.sln --configuration Release
+
+  pack:
+    needs: preflight
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+    - uses: actions/checkout@v5
       with:
-        reports: 'coverage/**/*.cobertura.xml' # REQUIRED # The coverage reports that should be parsed (separated by semicolon). Globbing is supported.
-        targetdir: 'CoverageReports' # REQUIRED # The directory where the generated report should be saved.
-        reporttypes: 'HtmlInline;MarkdownSummary;Cobertura' # The output formats and scope (separated by semicolon) Values: Badges, Clover, Cobertura, CsvSummary, Html, Html_Dark, Html_Light, HtmlChart, HtmlInline, HtmlInline_AzurePipelines, HtmlInline_AzurePipelines_Dark, HtmlInline_AzurePipelines_Light, HtmlSummary, JsonSummary, Latex, LatexSummary, lcov, MarkdownSummary, MHtml, PngChart, SonarQube, TeamCitySummary, TextSummary, Xml, XmlSummary
-        sourcedirs: '' # Optional directories which contain the corresponding source code (separated by semicolon). The source directories are used if coverage report contains classes without path information.
-        historydir: '' # Optional directory for storing persistent coverage information. Can be used in future reports to show coverage evolution.
-        plugins: '' # Optional plugin files for custom reports or custom history storage (separated by semicolon).
-        assemblyfilters: '+*' # Optional list of assemblies that should be included or excluded in the report. Exclusion filters take precedence over inclusion filters. Wildcards are allowed.
-        classfilters: '+*' # Optional list of classes that should be included or excluded in the report. Exclusion filters take precedence over inclusion filters. Wildcards are allowed.
-        filefilters: '+*' # Optional list of files that should be included or excluded in the report. Exclusion filters take precedence over inclusion filters. Wildcards are allowed.
-        verbosity: 'Info' # The verbosity level of the log messages. Values: Verbose, Info, Warning, Error, Off
-        title: '' # Optional title.
-        tag: '${{ github.run_number }}_${{ github.run_id }}' # Optional tag or build version.
-        customSettings: '' # Optional custom settings (separated by semicolon). See: https://github.com/danielpalme/ReportGenerator/wiki/Settings.
-        toolpath: 'reportgeneratortool' # Default directory for installing the dotnet tool.
-    - uses: actions/upload-artifact@v3
-      if: ${{ matrix.os == 'windows-latest' }}
+        fetch-depth: 0 # the commits and tags since the last release
+        persist-credentials: false
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
       with:
-        name: CoverageReports
-        path: CoverageReports/
-    - name: Git Config
-      if: ${{ matrix.os == 'windows-latest' }}
+        dotnet-version: 10.0.x
+    - name: Set the version and the changelog
+      id: version
+      env:
+        CHANNEL: ${{ inputs.prerelease && 'prerelease' || 'stable' }}
+        VERSION: ${{ inputs.version }}
       run: |
-        git config --local user.email "github-actions[bot]@users.noreply.github.com"
-        git config --local user.name "github-actions[bot]"
-    - name: Changelog
-      run: dotnet versionize --skip-dirty
-      if: ${{ matrix.os == 'windows-latest' }}
-    - name: Push changes
-      uses: ad-m/github-push-action@master
-      if: ${{ matrix.os == 'windows-latest' }}
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        version=$(build/release-version.sh "$CHANNEL" "$VERSION")
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "### Ion $version" >> "$GITHUB_STEP_SUMMARY"
+        # The release commit and its tag, for the publish job.
+        git bundle create release.bundle "v$version" "^$GITHUB_SHA"
+    - name: Pack and check the packages
+      shell: pwsh
+      run: build/check-packages.ps1 -Pack
+    - uses: actions/upload-artifact@v5
       with:
-        github_token: ${{ env.GH_TOKEN }}
-        force_with_lease: true
+        name: release
+        path: |
+          artifacts/packages
+          release.bundle
+        if-no-files-found: error
+
+  # Uses the packages and the commit made above, so "Re-run failed jobs" continues a release that stopped partway: packages
+  # and tags that are already there are left alone.
+  publish:
+    needs: [test, pack]
+    if: ${{ !inputs.dry-run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the tag, the GitHub release and the version commit
+      pull-requests: write # the version commit, when main only takes pull requests
+      id-token: write # nuget.org trusted publishing
+    env:
+      VERSION: ${{ needs.pack.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - uses: actions/download-artifact@v5
+      with:
+        name: release
+        path: release
+    # The key lasts an hour, so this comes right before the push.
+    - name: Log in to nuget.org
+      id: login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ vars.NUGET_USER }}
+    - name: Push the packages
+      env:
+        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+      run: >
+        dotnet nuget push "release/artifacts/packages/*.nupkg" --skip-duplicate
+        --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+    - name: Push the tag
+      run: |
+        git fetch --force release/release.bundle "refs/tags/v$VERSION:refs/tags/v$VERSION"
+        git push origin "refs/tags/v$VERSION"
+    - name: Create the GitHub release
+      run: |
+        if gh release view "v$VERSION" > /dev/null 2>&1; then echo "Already there."; exit 0; fi
+        options=()
+        if [[ "$VERSION" == *-* ]]; then options+=(--prerelease); fi
+        gh release create "v$VERSION" --verify-tag --title "v$VERSION" --generate-notes "${options[@]}"
+    - name: Put the version commit on main
+      run: |
+        commit=$(git rev-parse "v$VERSION^{commit}")
+        git fetch origin main
+        if git show origin/main:Directory.Build.props | grep -qF "<Version>$VERSION</Version>"; then echo "Already there."; exit 0; fi
+        if git push origin "$commit:refs/heads/main"; then exit 0; fi
+        # main only takes pull requests.
+        git push --force origin "$commit:refs/heads/release/v$VERSION"
+        if [[ -z $(gh pr list --head "release/v$VERSION" --state open --json number --jq '.[].number') ]]; then
+          gh pr create --base main --head "release/v$VERSION" --title "chore(release): $VERSION" \
+            --body "The version and changelog of v$VERSION, which is published. Merge this before the next release."
+        fi
+        echo "::notice::Merge the pull request \"chore(release): $VERSION\" before the next release."

@@ -10,6 +10,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Rendering2D</RootNamespace>
     <Description>Ion's 2D renderer on the RHI: an instanced sprite batch with a per-frame instance ring, sort modes, blend and sampler presets, cameras, scissor and render targets; ImageSharp texture loading with mips and hot reload; FontStashSharp text with cached layouts and a glyph atlas owned by the renderer.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleToSuffix Include=".Tests" />

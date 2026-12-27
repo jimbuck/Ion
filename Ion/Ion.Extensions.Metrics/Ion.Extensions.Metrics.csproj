@@ -7,6 +7,8 @@
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
     <RootNamespace>Ion.Extensions.Metrics</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Ion's metrics module: frame profiler, frame stats and log, Chrome traces, a System.Diagnostics meter and an on-screen overlay.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleToSuffix Include=".Tests" />

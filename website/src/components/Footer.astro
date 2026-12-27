@@ -5,8 +5,7 @@ import path from 'node:path';
 import Default from '@astrojs/starlight/components/Footer.astro';
 import logo from '../assets/logo.svg';
 
-// Versions come from the repository, so the footer stays current: the templates reference the version in development,
-// Ion.Core carries the latest release.
+// The latest release comes from the version every package shares, so the footer stays current.
 // Paths are from the repository root (the build runs in website/).
 const read = (file: string, pattern: RegExp) => {
 	try {
@@ -15,8 +14,7 @@ const read = (file: string, pattern: RegExp) => {
 		return undefined;
 	}
 };
-const next = read('templates/2d/Directory.Build.props', /<IonVersion>([^<]+)<\/IonVersion>/);
-const released = read('Ion/Ion.Core/Ion.Core.csproj', /<Version>([^<]+)<\/Version>/);
+const released = read('Directory.Build.props', /<Version>([^<]+)<\/Version>/);
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const repo = 'https://github.com/jimbuck/Ion';
@@ -60,7 +58,6 @@ const columns = [
 		<a href={`${base}/`} class="ion-footer-logo"><img src={logo.src} alt="" width="28" height="28" /> Ion</a>
 		<p>A small, schedule-based game engine for .NET 10.</p>
 		<p class="ion-footer-version">
-			{next && <a href={`${base}/reference/changelog/`}><span class="ion-footer-badge">{next}</span> in development</a>}
 			{released && <span>Latest release <a href={`${repo}/releases/tag/v${released}`}>{released}</a></span>}
 		</p>
 	</div>
@@ -128,14 +125,6 @@ const columns = [
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem 1rem;
-	}
-	.ion-footer-badge {
-		padding: 0.05rem 0.4rem;
-		border: 1px solid var(--ion-teal-line);
-		background: var(--ion-teal-soft);
-		color: var(--ion-teal);
-		font-family: var(--sl-font-mono);
-		font-size: var(--sl-text-xs);
 	}
 	.ion-footer h2 {
 		margin: 0 0 0.5rem;

@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- The Ion packages this game uses. -->
-    <IonVersion>0.3.0</IonVersion>
+    <IonVersion>ION_VERSION</IonVersion>
     <!-- An Ion source checkout to build against instead of the packages (set by "ion new" with its ion-source
          option, or the IonSource parameter of dotnet new); empty uses the packages. -->
     <IonSource>ION_SOURCE_PATH</IonSource>
@@ -14,7 +14,7 @@
     <InterceptorsNamespaces>$(InterceptorsNamespaces);Ion.Generated</InterceptorsNamespaces>
   </PropertyGroup>
   <!-- Building against sources: the packages' build props (metrics feature switch). -->
-  <Import Project="$(IonSource)/Ion/Ion/buildTransitive/Ion.props" Condition="'$(IonSource)' != '' and Exists('$(IonSource)/Ion/Ion/buildTransitive/Ion.props')" />
+  <Import Project="$(IonSource)/Ion/Ion.Core/buildTransitive/Ion.Core.props" Condition="'$(IonSource)' != '' and Exists('$(IonSource)/Ion/Ion.Core/buildTransitive/Ion.Core.props')" />
   <!-- Building against sources: the publishing presets (dotnet publish -p:IonTarget=linux-x64|r36s|..., or ion publish). -->
   <Import Project="$(IonSource)/build/Ion.Publish.props" Condition="'$(IonSource)' != '' and Exists('$(IonSource)/build/Ion.Publish.props')" />
 </Project>

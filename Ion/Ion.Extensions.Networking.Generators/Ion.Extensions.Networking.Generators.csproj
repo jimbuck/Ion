@@ -14,13 +14,6 @@
     <RootNamespace>Ion.Extensions.Networking.Generators</RootNamespace>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <PackageId>Ion.Extensions.Networking.Generators</PackageId>
-    <Description>Compile-time serializers, delta encoders, interpolation and type registration for Ion's [Replicated] components and [NetworkMessage] structs, with the ION2xx diagnostics.</Description>
-    <PackageTags>ion;game engine;analyzers;source generator;networking</PackageTags>
-    <NoPackageAnalysis>true</NoPackageAnalysis>
-  </PropertyGroup>
-
   <ItemGroup>
     <!-- Roslyn 4.4 is the oldest compiler shipped with a .NET 8 SDK; newer references break 8.0.1xx SDKs (CS9057). -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.4.0" PrivateAssets="all" />
@@ -31,10 +24,6 @@
     <!-- Shared minimal source writer and the netstandard2.0 polyfills. -->
     <Compile Include="..\Ion.Core.InternalGenerators\SourceWriter.cs" Link="Shared\SourceWriter.cs" />
     <Compile Include="..\Ion.Generators\Polyfills.cs" Link="Shared\Polyfills.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

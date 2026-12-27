@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Networking.LiteNetLib</RootNamespace>
     <Description>Ion's UDP transport for the networking module on LiteNetLib: AddLiteNetLibTransport(), an INetworkTransport whose socket work runs on LiteNetLib's threads and whose packets reach the game thread through a pooled queue.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Networking.Tests" />

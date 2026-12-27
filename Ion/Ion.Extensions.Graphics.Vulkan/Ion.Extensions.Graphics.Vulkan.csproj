@@ -6,6 +6,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Graphics.Vulkan</RootNamespace>
     <Description>Vulkan backend of Ion's RHI on Silk.NET.Vulkan: windowed (swapchain on a Silk.NET window) or offscreen, frames in flight, staging uploads, SPIR-V shaders, PNG screenshots.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleToSuffix Include=".Tests" />

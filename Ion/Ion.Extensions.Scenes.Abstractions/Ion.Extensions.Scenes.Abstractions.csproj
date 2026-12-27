@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
 	<EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
 	<Platforms>AnyCPU</Platforms>
+    <IsPackable>true</IsPackable>
+    <Description>Ion scene abstractions: ISceneBuilder, scene events and transitions.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Scenes" />

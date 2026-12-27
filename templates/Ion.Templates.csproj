@@ -20,11 +20,29 @@
     <IsPackable>true</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>
     <EnableConfigurationBindingGenerator>false</EnableConfigurationBindingGenerator>
+    <IncludeSymbols>false</IncludeSymbols>
     <!-- A content-only package: no lib folder is intended. -->
     <NoWarn>$(NoWarn);NU5128</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="2d\**\*;3d\**\*;ecs\**\*" Exclude="**\bin\**;**\obj\**;**\.ion\**;**\*.actual.*;**\*.diff.png" />
+    <Content Include="2d\**\*;3d\**\*;ecs\**\*" Exclude="**\bin\**;**\obj\**;**\.ion\**;**\*.actual.*;**\*.diff.png;*\Directory.Build.props" />
+    <IonTemplateProps Include="*\Directory.Build.props" />
     <Compile Remove="**\*" />
   </ItemGroup>
+
+  <!-- New games reference the packages at the version of this pack: ION_VERSION becomes $(Version). -->
+  <Target Name="SetTemplateIonVersion" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <_IonTemplateOut>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)ion-templates\</_IonTemplateOut>
+    </PropertyGroup>
+    <ItemGroup>
+      <IonTemplateProps>
+        <Text>$([System.IO.File]::ReadAllText('%(FullPath)').Replace('ION_VERSION', '$(PackageVersion)'))</Text>
+      </IonTemplateProps>
+    </ItemGroup>
+    <WriteLinesToFile File="$(_IonTemplateOut)%(IonTemplateProps.RelativeDir)Directory.Build.props" Lines="$([MSBuild]::Escape('%(IonTemplateProps.Text)'))" Overwrite="true" />
+    <ItemGroup>
+      <None Include="@(IonTemplateProps->'$(_IonTemplateOut)%(RelativeDir)Directory.Build.props')" Pack="true" PackagePath="content\%(IonTemplateProps.RelativeDir)Directory.Build.props" />
+    </ItemGroup>
+  </Target>
 </Project>

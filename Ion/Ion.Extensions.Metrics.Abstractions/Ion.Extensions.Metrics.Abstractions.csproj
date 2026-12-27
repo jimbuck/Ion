@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
     <RootNamespace>Ion.Extensions.Metrics</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Ion metrics abstractions: IMetrics, counters, gauges, histograms and span ids.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ion.Core.Abstractions\Ion.Core.Abstractions.csproj" />

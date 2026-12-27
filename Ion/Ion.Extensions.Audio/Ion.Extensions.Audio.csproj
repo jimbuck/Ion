@@ -8,6 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
+    <IsPackable>true</IsPackable>
+    <Description>Ion's audio module: a mixer with voices, buses and fades, WAV, OGG and MP3 decoding, and OpenAL and null outputs.</Description>
   </PropertyGroup>
 
   <ItemGroup>

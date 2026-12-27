@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
+    <IsPackable>true</IsPackable>
+    <Description>Ion's headless graphics backend: a window, input state and sprite batch that need no GPU or display and record what a game draws, for tests and servers.</Description>
   </PropertyGroup>
   <ItemGroup>
     <!-- The Ion schedule generator: intercepts this project's registrations (reflection-free) and summarizes its Use* helpers. -->

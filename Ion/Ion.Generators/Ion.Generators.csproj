@@ -14,13 +14,6 @@
     <RootNamespace>Ion.Generators</RootNamespace>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <PackageId>Ion.Generators</PackageId>
-    <Description>Compile-time schedule, composition root and interceptors for Ion games.</Description>
-    <PackageTags>ion;game engine;analyzers;source generator</PackageTags>
-    <NoPackageAnalysis>true</NoPackageAnalysis>
-  </PropertyGroup>
-
   <ItemGroup>
     <!-- Roslyn 4.4 is the oldest compiler shipped with a .NET 8 SDK; newer references break 8.0.1xx SDKs (CS9057).
          Interceptor locations (Roslyn 4.12+) are reached through reflection when the running compiler has them. -->
@@ -33,10 +26,6 @@
     <Compile Include="..\Ion.Core.Abstractions\Schedule\ScheduleSorter.cs" Link="Shared\ScheduleSorter.cs" />
     <!-- Shared minimal source writer. -->
     <Compile Include="..\Ion.Core.InternalGenerators\SourceWriter.cs" Link="Shared\SourceWriter.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="$(OutputPath)\$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

@@ -28,7 +28,7 @@ game.Run();
 ```
 
 `builder.AddMetrics(configure)` registers the engine core (which includes the metrics module) and applies `configure`
-after `Ion:Metrics` is bound. Without the `Ion` package: `services.AddMetrics(configuration)` and `app.UseMetrics()`.
+after `Ion:Metrics` is bound. Without the `IonEngine` package: `services.AddMetrics(configuration)` and `app.UseMetrics()`.
 
 ## Configuration
 

@@ -7,6 +7,7 @@
     <RootNamespace>Ion.Testing</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Headless test host for Ion games: build a game without a GPU, window or audio device, step it frame by frame with a deterministic clock, script input and assert on services, draw counts, sounds and events; with headless rendering on, capture frames and compare them with golden PNGs.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ion\Ion.csproj" />

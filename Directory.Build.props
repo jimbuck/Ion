@@ -17,6 +17,36 @@
   </PropertyGroup>
 
   <!--
+    NuGet packages. Every package shares this version; the release workflow bumps it (docs/releasing.md).
+    Nothing packs by default: a project that ships sets IsPackable to true and is listed in build/packages.txt.
+  -->
+  <PropertyGroup>
+    <Version>0.2.5</Version>
+    <IsPackable>false</IsPackable>
+    <Authors>Jim Buck</Authors>
+    <Copyright>Copyright (c) Jim Buck</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://jimbuck.github.io/Ion/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jimbuck/Ion</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>ion;game-engine;gamedev;game;dotnet</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <!-- SourceLink (part of the SDK) and symbol packages, so games can step into the engine. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+  <!-- By default NuGet hides a project reference's analyzers and build files from consumers of the package. Ion's packages
+       pass them on: the schedule generator and its props come from Ion.Core, whichever Ion package a game references. -->
+  <ItemDefinitionGroup>
+    <ProjectReference>
+      <PrivateAssets>none</PrivateAssets>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+
+  <!--
     Classify the project by name so engine libraries get AOT settings by default.
     Tests (*.Tests), benchmarks (*.Benchmarks), source generators (*.Generators,
     *.InternalGenerators) and samples (Ion.Examples*) are excluded.

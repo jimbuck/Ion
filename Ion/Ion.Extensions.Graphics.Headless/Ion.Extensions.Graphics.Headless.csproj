@@ -5,6 +5,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Graphics</RootNamespace>
     <Description>Headless rendering for Ion and RHI backend selection: the Vulkan or OpenGL ES RHI backend (from Ion:Graphics:PreferredBackend, Auto picks the first available) without a window, rendering into an offscreen target (sized from Ion:Window) with the 2D renderer, RGBA8 capture and PNG screenshots. Runs on Mesa lavapipe (Vulkan) or llvmpipe through EGL (OpenGL ES) on CI. Also registers the same selection for a window (AddRhiGraphics).</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <!-- The Ion schedule generator: intercepts this project's registrations (reflection-free) and summarizes its Use* helpers. -->

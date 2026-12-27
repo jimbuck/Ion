@@ -1,11 +1,11 @@
-﻿{
+{
   "commitSuffix": "[skip ci]",
   "changelogAll": true,
   "changelog": {
     "header": "My Changelog",
     "sections": [
       {
-        "type": "feature",
+        "type": "feat",
         "section": "✨ Features",
         "hidden": false
       },
@@ -16,7 +16,7 @@
       },
       {
         "type": "docs",
-        "section": "🐛 Documentation",
+        "section": "📚 Documentation",
         "hidden": false
       },
       {

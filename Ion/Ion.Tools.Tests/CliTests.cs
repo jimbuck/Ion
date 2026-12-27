@@ -113,6 +113,7 @@ public sealed class CliTests
 
 		Assert.Contains("namespace Rocket;", File.ReadAllText(Path.Combine(output, "Rocket", "Game.cs")), StringComparison.Ordinal);
 		Assert.Contains("# Rocket", File.ReadAllText(Path.Combine(output, "CLAUDE.md")), StringComparison.Ordinal);
+		Assert.Contains($"<IonVersion>{Templates.IonVersion}</IonVersion>", File.ReadAllText(Path.Combine(output, "Directory.Build.props")), StringComparison.Ordinal);
 		Assert.Contains("<IonSource></IonSource>", File.ReadAllText(Path.Combine(output, "Directory.Build.props")), StringComparison.Ordinal);
 
 		// Not over an existing game without --force; an Ion checkout goes into IonSource.

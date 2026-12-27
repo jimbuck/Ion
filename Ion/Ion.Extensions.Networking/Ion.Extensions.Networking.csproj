@@ -14,6 +14,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Networking</RootNamespace>
     <Description>Ion's multiplayer networking module: AddNetworking()/UseNetworking(), replicated components with delta-encoded snapshots, typed network messages, handshake with protocol and registry hashes and an optional join secret, per-message authority checks and rate limits, prediction and reconciliation, interpolation, lag compensation, interest management and a deterministic loopback transport with simulated latency, jitter, loss and reordering.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Networking.Tests" />
@@ -36,5 +37,10 @@
     <ProjectReference Include="..\Ion.Extensions.Metrics.Abstractions\Ion.Extensions.Metrics.Abstractions.csproj" />
     <!-- network.status remote method (IRemoteMethodProvider); no dependency on the remote server itself. -->
     <ProjectReference Include="..\Ion.Extensions.Remote.Abstractions\Ion.Extensions.Remote.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ship the networking generator as an analyzer of this package. It does not run on this project. -->
+    <ProjectReference Include="..\Ion.Extensions.Networking.Generators\Ion.Extensions.Networking.Generators.csproj" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;RuntimeIdentifier;SelfContained" />
+    <None Include="..\Ion.Extensions.Networking.Generators\bin\$(Configuration)\netstandard2.0\Ion.Extensions.Networking.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 </Project>

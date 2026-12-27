@@ -14,6 +14,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Ion.Extensions.Networking</RootNamespace>
     <Description>Ion networking abstractions: [Replicated], [Predicted], [Interpolated] and [NetworkMessage] attributes, NetworkId, NetworkPeer, fixed-size strings, NetworkConfig, INetworkTransport, INetworkMessages/NetworkReader, INetworkWorld, INetworkSession, INetworkPrediction, IInterestPolicy and the generated-serializer primitives.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Networking" />

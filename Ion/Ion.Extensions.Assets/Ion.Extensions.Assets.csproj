@@ -5,6 +5,8 @@
     <IsAotCompatible>true</IsAotCompatible>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Description>Ion's asset module: loading and caching by path, scene-scoped ownership and hot reload.</Description>
   </PropertyGroup>
 
   <ItemGroup>

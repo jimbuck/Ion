@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
+    <IsPackable>true</IsPackable>
+    <Description>Ion graphics abstractions: windows, the sprite batch, textures and fonts, cameras, lights and materials, graphics configuration and the rendering hardware interface (RHI) that the Vulkan and OpenGL ES backends implement.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Graphics" />

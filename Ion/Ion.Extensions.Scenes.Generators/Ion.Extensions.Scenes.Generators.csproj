@@ -5,23 +5,11 @@
     <!-- Analyzers never publish natively; ignore PublishAot passed on the command line (avoids NETSDK1207). -->
     <PublishAot>false</PublishAot>
     <IncludeBuildOutput>false</IncludeBuildOutput>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <Configurations>Debug;Release</Configurations>
     <Platforms>AnyCPU</Platforms>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <PackageId>Ion.Extensions.Scenes.Generators</PackageId>
-    <PackageVersion>0.1.0.0</PackageVersion>
-    <Authors>Jim Buck</Authors>
-    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <Description>Source Generator for Scene Extensions</Description>
-    <Copyright>Copyright Jim Buck 2024</Copyright>
-    <PackageTags>ion;game engine;analyzers</PackageTags>
-    <NoPackageAnalysis>true</NoPackageAnalysis>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,7 +23,4 @@
     <Compile Include="..\Ion.Core.InternalGenerators\SourceWriter.cs" Link="SourceWriter.cs" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
-  </ItemGroup>
 </Project>

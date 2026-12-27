@@ -49,8 +49,8 @@ public class ScenesGenerator : IIncrementalGenerator
 		return SourceText.From($@"
 namespace {CONTAINING_NAMESPACE};
 
-[AttributeUsage(AttributeTargets.Enum, AllowMultiple = false)]
-public class {SCENE_ATTRIBUTE_NAME} : Attribute {{ }}
+[global::System.AttributeUsage(global::System.AttributeTargets.Enum, AllowMultiple = false)]
+internal sealed class {SCENE_ATTRIBUTE_NAME} : global::System.Attribute {{ }}
 ", System.Text.Encoding.UTF8);
 	}
 

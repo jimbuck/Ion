@@ -13,6 +13,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Physics3D</RootNamespace>
     <Description>Ion's 3D physics module on BepuPhysics v2: AddPhysics3D()/UsePhysics3D(), a PhysicsWorld3D per scene scope, RigidBody3D/Collider3D/Joint3D synchronized with Transform in FixedUpdate, Collision3D/Trigger3D events, ray cast and overlap queries, deterministic fixed stepping (single-threaded by default, an optional ThreadDispatcher) and a debug drawing through the 3D renderer.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Physics3D.Tests" />

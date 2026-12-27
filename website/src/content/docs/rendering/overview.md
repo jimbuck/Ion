@@ -46,7 +46,7 @@ piece in depth.
 | No GPU | `Ion.Extensions.Graphics.Null` | `NullWindow`, `NullSpriteBatch` (records draws), size-only textures and fonts |
 | Window | `Ion.Extensions.Windowing.SilkNet` | a GLFW or SDL window, keyboard, mouse, gamepad and touch input |
 
-The `Ion` package references all of them, and `AddIon()` registers the right combination for you.
+The `IonEngine` package references all of them, and `AddIon()` registers the right combination for you.
 
 ## The RHI: shaped like WebGPU
 

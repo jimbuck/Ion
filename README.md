@@ -18,6 +18,16 @@ A small, positively-charged, schedule-based game engine for C#. Docs: https://ji
 
 Ion targets `net10.0` and builds with the .NET 10 SDK (pinned in `global.json`, `rollForward: latestFeature`). The source generators target `netstandard2.0` on Roslyn 4.4, so they load in any compiler from the .NET 8 SDK onwards; the schedule generator's interceptors need the .NET SDK 9.0.200 or later (see [Compile-time schedule](#compile-time-schedule-source-generator)). Games are published with NativeAOT (see below).
 
+## Install
+
+```sh
+dotnet new install Ion.Templates && dotnet new ion-2d -n MyGame     # a new game; also ion-3d and ion-ecs
+dotnet add package IonEngine                                        # or add the engine to a project
+```
+
+The engine's package is `IonEngine`; its namespace is `Ion`. The other packages are named after their projects
+(`Ion.Extensions.Ecs`, `Ion.Testing`, ...).
+
 ## Building and publishing
 
 ```sh
@@ -40,6 +50,7 @@ Every dev task also runs from the repository root through npm (run `npm install`
 | Benchmarks | `npm run bench -- --filter '*Schedule*'` |
 | The `ion` CLI and MCP server from source | `npm run ion -- run --headless --frames 600`, `npm run mcp` |
 | Pack every package, or just the tool or templates, into `artifacts/packages` | `npm run pack`, `npm run pack:tools`, `npm run pack:templates` |
+| Pack, then make and test a game from each template with the packages | `npm run check:packages` ([releasing](./docs/releasing.md)) |
 | Install the tool or templates from source | `npm run install:tools`, `npm run install:templates` |
 | Run a sample (arguments after `--`) | `npm run example:breakout -- --headless`, also `breakout-ecs`, `breakout-net`, `companion`, `menu`, `cubes`, `model`, `scenes`, `sprites`, `quad` |
 | Docs site (dev server, install, build, preview) | `npm run docs`, `npm run docs:install`, `npm run docs:build`, `npm run docs:preview` |

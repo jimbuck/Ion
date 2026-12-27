@@ -10,9 +10,9 @@
     <RootNamespace>Ion.Tools</RootNamespace>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>ion</ToolCommandName>
-    <PackageId>Ion.Tools</PackageId>
     <InvariantGlobalization>true</InvariantGlobalization>
     <Description>The Ion engine's command line: ion new 2d|3d|ecs, ion run (headless, frames, seed, screenshot, summary, remote), ion schedule, ion bench, ion trace, ion diff, ion remote and ion mcp (an MCP server for coding agents).</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Tools.Tests" />

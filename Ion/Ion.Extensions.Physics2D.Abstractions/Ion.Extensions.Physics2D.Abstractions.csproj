@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Physics2D</RootNamespace>
     <Description>Ion 2D physics abstractions: RigidBody2D, Collider2D (box, circle, capsule, polygon) and Joint2D (distance, revolute, prismatic, weld) ECS components, Collision2D and Trigger2D events, ray cast and overlap query types, IPhysicsWorld2D and Physics2DConfig.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Physics2D" />

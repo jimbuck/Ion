@@ -37,7 +37,7 @@ game.UseIon()      // UseIon adds RemoteSystem when the server was registered
 game.Run();
 ```
 
-Without the `Ion` meta package, register it yourself with `services.AddRemote(configuration)` and add the system with
+Without the `IonEngine` package, register it yourself with `services.AddRemote(configuration)` and add the system with
 `app.UseRemote()`.
 
 The short switches are rewritten by `IonApplication.CreateBuilder(args)`:

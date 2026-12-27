@@ -179,7 +179,7 @@ system, or remove the constraint.
 **Messages:** `Interceptors are not enabled for the Ion.Generated namespace; add <InterceptorsNamespaces>$(InterceptorsNamespaces);Ion.Generated</InterceptorsNamespaces> to the project (the Ion package does this). The Ion schedule is bound by reflection at run time.`,
 or `The compiler does not support interceptor locations (Roslyn 4.12 or later, .NET SDK 9.0.200 or later, is required); ...`
 
-**Cause:** the generator needs C# interceptors. **Fix:** reference Ion through the `Ion` or `Ion.Core` package (whose
+**Cause:** the generator needs C# interceptors. **Fix:** reference Ion through the `IonEngine` or `Ion.Core` package (whose
 build props enable the namespace), or add the property yourself when you reference the generator as a project; build
 with the .NET SDK 9.0.200 or later. The game still runs, on the runtime path.
 

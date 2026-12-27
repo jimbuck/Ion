@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.UI</RootNamespace>
     <Description>Ion UI remote methods: ui.tree (watchable), ui.click, ui.set_value, ui.focus, ui.type and ui.back on the remote protocol, so agents and tools drive menus by path without screenshots.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ion.Extensions.UI.Abstractions\Ion.Extensions.UI.Abstractions.csproj" />

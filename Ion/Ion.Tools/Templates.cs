@@ -14,6 +14,13 @@ internal static class Templates
 	/// <summary>Replaced by the Ion source checkout (or nothing): the dotnet new template's IonSource parameter.</summary>
 	public const string IonSourceToken = "ION_SOURCE_PATH";
 
+	/// <summary>Replaced by <see cref="IonVersion"/> (the Ion.Templates pack replaces it when it is packed).</summary>
+	public const string IonVersionToken = "ION_VERSION";
+
+	/// <summary>The version of the Ion packages new games reference: this tool's own, since every package shares one version.</summary>
+	public static string IonVersion { get; } =
+		typeof(Templates).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
+
 	public static readonly string[] Kinds = ["2d", "3d", "ecs"];
 
 	/// <summary>The template files of <paramref name="kind"/>: relative path to resource name.</summary>
@@ -63,6 +70,7 @@ internal static class Templates
 				using var reader = new StreamReader(stream, Encoding.UTF8);
 				var text = reader.ReadToEnd()
 					.Replace(Placeholder, name, StringComparison.Ordinal)
+					.Replace(IonVersionToken, IonVersion, StringComparison.Ordinal)
 					.Replace(IonSourceToken, ionSource is null ? "" : Path.GetFullPath(ionSource), StringComparison.Ordinal);
 
 				File.WriteAllText(target, text, new UTF8Encoding(false));

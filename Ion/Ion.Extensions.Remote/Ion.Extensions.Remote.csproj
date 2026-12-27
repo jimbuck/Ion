@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Remote</RootNamespace>
     <Description>Ion's remote inspection protocol, modelled on the Bevy Remote Protocol: JSON-RPC 2.0 over HTTP, WebSocket and stdio, with world queries, component and resource reads and writes, schedule, metrics, screenshots, input injection, event and log tails, and +watch streams. Loopback only, per-run bearer tokens, read and mutate scopes.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Remote.Tests" />
