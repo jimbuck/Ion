@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.WebSockets;
+using System.Threading.Channels;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -42,7 +43,10 @@ public sealed class WebSocketTransport : INetworkTransport
 	// The client.
 	private ClientWebSocket? _client;
 	private CancellationTokenSource? _cancel;
-	private BlockingCollection<(byte[] Data, int Length)>? _outgoing;
+	// Packets for the client's send task. A channel, not a BlockingCollection: the send loop awaits the next packet
+	// instead of blocking a thread-pool thread for the life of the connection (on a 4-core CI runner that starved the
+	// pool, delaying the receive continuations by seconds and timing out handshakes).
+	private Channel<(byte[] Data, int Length)>? _outgoing;
 	private Task? _clientTask;
 
 	/// <summary>Creates a stopped transport accepting upgrades on <paramref name="path"/>.</summary>
@@ -84,7 +88,7 @@ public sealed class WebSocketTransport : INetworkTransport
 		_client.Options.AddSubProtocol(Subprotocol);
 		_client.Options.KeepAliveInterval = TimeSpan.FromSeconds(10);
 		_cancel = new CancellationTokenSource();
-		_outgoing = new BlockingCollection<(byte[], int)>(new ConcurrentQueue<(byte[], int)>());
+		_outgoing = Channel.CreateUnbounded<(byte[] Data, int Length)>(new UnboundedChannelOptions { SingleReader = true });
 		_running = true;
 		_clientTask = Task.Run(() => RunClient(uri, _client, _outgoing, _cancel.Token));
 	}
@@ -106,7 +110,7 @@ public sealed class WebSocketTransport : INetworkTransport
 		if (connection != 0 || _outgoing is null || _client?.State != WebSocketState.Open) return;
 		var data = Rent(packet.Length);
 		packet.CopyTo(data);
-		if (!_outgoing.TryAdd((data, packet.Length))) Release(data);
+		if (!_outgoing.Writer.TryWrite((data, packet.Length))) Release(data);
 	}
 
 	/// <inheritdoc/>
@@ -166,7 +170,7 @@ public sealed class WebSocketTransport : INetworkTransport
 		_serverConnections.Clear();
 
 		_cancel?.Cancel();
-		_outgoing?.CompleteAdding();
+		_outgoing?.Writer.TryComplete();
 		try
 		{
 			_clientTask?.Wait(TimeSpan.FromSeconds(2));
@@ -177,7 +181,6 @@ public sealed class WebSocketTransport : INetworkTransport
 
 		_client?.Dispose();
 		_client = null;
-		_outgoing?.Dispose();
 		_outgoing = null;
 		_cancel?.Dispose();
 		_cancel = null;
@@ -234,7 +237,7 @@ public sealed class WebSocketTransport : INetworkTransport
 
 	// Client (tasks) -----------------------------------------------------------------------------------------------------
 
-	private async Task RunClient(Uri uri, ClientWebSocket client, BlockingCollection<(byte[] Data, int Length)> outgoing, CancellationToken cancel)
+	private async Task RunClient(Uri uri, ClientWebSocket client, Channel<(byte[] Data, int Length)> outgoing, CancellationToken cancel)
 	{
 		Task? sender = null;
 		try
@@ -269,7 +272,7 @@ public sealed class WebSocketTransport : INetworkTransport
 		}
 		finally
 		{
-			outgoing.CompleteAdding();
+			outgoing.Writer.TryComplete();
 			if (client.State == WebSocketState.Open)
 			{
 				try
@@ -297,9 +300,9 @@ public sealed class WebSocketTransport : INetworkTransport
 		}
 	}
 
-	private async Task SendLoop(ClientWebSocket client, BlockingCollection<(byte[] Data, int Length)> outgoing, CancellationToken cancel)
+	private async Task SendLoop(ClientWebSocket client, Channel<(byte[] Data, int Length)> outgoing, CancellationToken cancel)
 	{
-		foreach (var (data, length) in outgoing.GetConsumingEnumerable(CancellationToken.None))
+		await foreach (var (data, length) in outgoing.Reader.ReadAllAsync(CancellationToken.None).ConfigureAwait(false))
 		{
 			try
 			{
