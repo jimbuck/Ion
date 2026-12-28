@@ -9,7 +9,9 @@ namespace Ion.Extensions.Ecs.Tests;
 /// <summary>A parallel [Query]: moves every entity, and records which threads ran it (thread-safe shared state).</summary>
 public sealed partial class ParallelMover
 {
+	private readonly TaskCompletionSource _secondThread = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	private int _visited;
+	private int _threadCount;
 
 	public ConcurrentDictionary<int, int> Threads { get; } = new();
 
@@ -17,13 +19,22 @@ public sealed partial class ParallelMover
 
 	public bool Throw { get; set; }
 
+	/// <summary>How long the first thread waits, inside the query, for a second one to run part of it.</summary>
+	public TimeSpan WaitForSecondThread { get; set; }
+
 	[Update, Query(Parallel = true), None<Frozen>]
 	private void Move(ref Transform2D transform, in Velocity velocity, Entity entity, [Data] in float dt)
 	{
 		if (Throw && entity.Id % 1000 == 7) throw new InvalidOperationException($"entity {entity.Id}");
 		transform.Position += velocity.Value * dt;
 		Interlocked.Increment(ref _visited);
-		Threads.AddOrUpdate(Environment.CurrentManagedThreadId, 1, static (_, n) => n + 1);
+		if (Threads.AddOrUpdate(Environment.CurrentManagedThreadId, 1, static (_, n) => n + 1) == 1) ThreadJoined();
+	}
+
+	private void ThreadJoined()
+	{
+		if (Interlocked.Increment(ref _threadCount) > 1) _secondThread.TrySetResult();
+		else if (WaitForSecondThread > TimeSpan.Zero) _secondThread.Task.Wait(WaitForSecondThread);
 	}
 }
 
@@ -61,9 +72,17 @@ public class ParallelQueryTests
 		using var host = Host<ParallelMover>();
 		var world = host.Get<World>();
 		Populate(world, 300_000);
+
+		// Split over the pool's workers (on a machine with more than one). Parallel.For does not promise that a worker joins
+		// a loop: xUnit runs the test classes on the same pool, so on a small runner they can keep every worker busy while
+		// this thread finishes all the chunks alone. So the first thread holds its chunk until another one runs some of the
+		// rest. A query that ran serially would never get one, and fails below.
+		var mover = host.Get<ParallelMover>();
+		var several = Environment.ProcessorCount > 1;
+		if (several) mover.WaitForSecondThread = TimeSpan.FromSeconds(60);
 		host.Step();
 
-		var mover = host.Get<ParallelMover>();
+		if (several) Assert.True(mover.Threads.Count > 1, $"{mover.Threads.Count} thread");
 		Assert.Equal(200_000, mover.Visited);
 		// Every moved entity moved by the same step (velocity times the frame's delta), the frozen ones not at all.
 		var step = float.NaN;
@@ -82,15 +101,6 @@ public class ParallelQueryTests
 		});
 		Assert.True(step > 0);
 		Assert.Equal(300_000, checkedCount);
-
-		// Split over the pool's workers (on a machine with more than one). Parallel.For does not promise a worker joins any
-		// one loop: on a small, cold runner the calling thread can finish every chunk before the pool wakes. Give it a few
-		// more steps (the threads add up across steps).
-		if (Environment.ProcessorCount > 1)
-		{
-			for (var i = 0; i < 50 && mover.Threads.Count < 2; i++) host.Step();
-			Assert.True(mover.Threads.Count > 1, $"{mover.Threads.Count} thread");
-		}
 	}
 
 	[Fact]
