@@ -73,14 +73,14 @@ composing the engine by hand, as the Scenes and Quad samples do. With them you r
 
 | Package | Purpose | Entry points | Depends on |
 |---|---|---|---|
-| `Ion.Extensions.Graphics.Abstractions` | `IWindow`, `ISpriteBatch`, textures and fonts, `GraphicsConfig`, `WindowConfig`, the 3D data types (`Transform`, `Camera`, lights, materials), the RHI (`Ion.Extensions.Graphics.Rhi`), `GraphicsBackendSelector`, `IGraphicsFrame`. | | Core.Abstractions, Assets.Abstractions |
+| `Ion.Extensions.Graphics.Abstractions` | `IWindow`, `ISpriteBatch`, textures and fonts, `GraphicsConfig`, `WindowConfig`, the 3D data types (`Transform`, `Camera`, lights, materials), the RHI (`Ion.Extensions.Graphics.Rhi`), `GraphicsBackendSelector`, `IGraphicsFrame`, `ImageDecoder` and `PngWriter`. | | Core.Abstractions, Assets.Abstractions, StbImageSharp |
 | `Ion.Extensions.Windowing.SilkNet` | A GLFW or SDL window and input pumped by Ion's loop; touch through SDL; NativeAOT substitutions for Silk.NET. | `AddSilkWindowing`, `UseSilkWindowing` | Graphics.Abstractions, Silk.NET windowing and input (GLFW, SDL) |
 | `Ion.Extensions.Graphics.Vulkan` | The Vulkan RHI backend (MoltenVK on Apple platforms). | `AddVulkanGraphics`, `UseVulkanGraphics` | Graphics.Abstractions, `Silk.NET.Vulkan` |
 | `Ion.Extensions.Graphics.GLES` | The OpenGL ES 3.1 RHI backend with ES 3.0 fallbacks, windowed or through EGL. | `AddGlesGraphics`, `UseGlesGraphics` | Graphics.Abstractions, `Silk.NET.OpenGLES` |
 | `Ion.Extensions.Graphics.Headless` | Backend selection for a window or offscreen (`RhiGraphics`), headless rendering with capture and PNG screenshots. | `AddRhiGraphics`, `UseRhiGraphics`, `AddHeadlessRendering`, `UseHeadlessRendering`, `AddHeadlessGraphics`, `UseHeadlessGraphics` | Graphics.Null, Graphics.Vulkan, Graphics.GLES, Rendering2D |
-| `Ion.Extensions.Graphics.Null` | The headless backend: `NullWindow`, `NullInputState` (scripted input), the recording `NullSpriteBatch`, header-reading loaders. | `AddNullGraphics`, `UseNullGraphics` | Graphics.Abstractions, ImageSharp |
-| `Ion.Extensions.Rendering2D` | The sprite batch on the RHI, texture and font loaders, glyph atlas, `TextureFactory`, render targets. | `AddRendering2D`, `UseRendering2D` | Graphics.Abstractions, FontStashSharp, ImageSharp |
-| `Ion.Extensions.Rendering3D` | The 3D renderer: culling, batching, render graph, PBR and unlit materials, shadows, glTF and cube maps. | `AddRendering3D` (services); builder `AddRendering3D`/`UseRendering3D` come from `Ion` | Graphics.Abstractions, Rendering2D, ImageSharp |
+| `Ion.Extensions.Graphics.Null` | The headless backend: `NullWindow`, `NullInputState` (scripted input), the recording `NullSpriteBatch`, header-reading loaders. | `AddNullGraphics`, `UseNullGraphics` | Graphics.Abstractions |
+| `Ion.Extensions.Rendering2D` | The sprite batch on the RHI, texture and font loaders, glyph atlas, `TextureFactory`, render targets. | `AddRendering2D`, `UseRendering2D` | Graphics.Abstractions, FontStashSharp |
+| `Ion.Extensions.Rendering3D` | The 3D renderer: culling, batching, render graph, PBR and unlit materials, shadows, glTF and cube maps. | `AddRendering3D` (services); builder `AddRendering3D`/`UseRendering3D` come from `Ion` | Graphics.Abstractions, Rendering2D |
 | `Ion.Shaders` | Build-time shader compilation (`IonShader` items to SPIR-V and GLSL ES). Not a package: import `Ion.Shaders.targets`. | `<IonShader Include="..." />` | Shaderc, SPIRV-Cross |
 
 ## ECS and physics
@@ -119,9 +119,9 @@ composing the engine by hand, as the Scenes and Quad samples do. With them you r
 
 | Package | Purpose | Entry points | Depends on |
 |---|---|---|---|
-| `Ion.Testing` | `IonTestHost`: headless, deterministic stepping, scripted input, event collection, screenshots and golden images, entry point tests. | `new IonTestHost()`, `UseEntryPoint<Program>()`, `IonTestHost.RunEntryPoint<Program>(frames)`, `GoldenImage` | `Ion`, `Ion.Extensions.Ecs`, ImageSharp |
+| `Ion.Testing` | `IonTestHost`: headless, deterministic stepping, scripted input, event collection, screenshots and golden images, entry point tests. | `new IonTestHost()`, `UseEntryPoint<Program>()`, `IonTestHost.RunEntryPoint<Program>(frames)`, `GoldenImage` | `Ion`, `Ion.Extensions.Ecs` |
 | `Ion.Tools` | The `ion` command line (a dotnet tool): `new`, `run`, `schedule`, `bench`, `trace`, `diff`, `remote`, `publish`, `mcp`. | `ion ...` | `Ion.Tools.Mcp` |
-| `Ion.Tools.Mcp` | Remote protocol client, game runner, image diff and the MCP server for coding agents. | `ion mcp` | ImageSharp |
+| `Ion.Tools.Mcp` | Remote protocol client, game runner, image diff and the MCP server for coding agents. | `ion mcp` | StbImageSharp |
 | `Ion.Templates` | `dotnet new ion-2d`, `ion-3d`, `ion-ecs` (in `templates/`). | `dotnet new` | |
 
 ## Choosing packages

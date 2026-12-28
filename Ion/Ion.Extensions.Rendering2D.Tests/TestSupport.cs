@@ -9,9 +9,6 @@ global using Ion.Testing;
 
 global using static Ion.Tests.TestConstants;
 
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-
 using Ion.Extensions.Graphics.Rhi;
 
 namespace Ion.Extensions.Rendering2D.Tests;
@@ -61,23 +58,28 @@ internal static class CpuTexture
 /// <summary>Writes small PNG test images into the output's Assets folder, which the asset storage reads.</summary>
 internal static class TestImages
 {
-	public static readonly Rgba32 Red = new(255, 0, 0, 255);
-	public static readonly Rgba32 Green = new(0, 255, 0, 255);
-	public static readonly Rgba32 Blue = new(0, 0, 255, 255);
-	public static readonly Rgba32 HalfWhite = new(255, 255, 255, 128);
+	public static readonly Rgba8 Red = new(255, 0, 0, 255);
+	public static readonly Rgba8 Green = new(0, 255, 0, 255);
+	public static readonly Rgba8 Blue = new(0, 0, 255, 255);
+	public static readonly Rgba8 HalfWhite = new(255, 255, 255, 128);
 
 	/// <summary>Writes a <paramref name="width"/> by <paramref name="height"/> image filled by <paramref name="pixel"/> and returns its asset path.</summary>
-	public static string Write(string name, int width, int height, Func<int, int, Rgba32> pixel)
+	public static string Write(string name, int width, int height, Func<int, int, Rgba8> pixel)
 	{
 		var directory = Path.Combine(AppContext.BaseDirectory, "Assets");
 		Directory.CreateDirectory(directory);
-		using var image = new Image<Rgba32>(width, height);
+		var pixels = new byte[width * height * 4];
 		for (var y = 0; y < height; y++)
 		{
-			for (var x = 0; x < width; x++) image[x, y] = pixel(x, y);
+			for (var x = 0; x < width; x++)
+			{
+				var p = pixel(x, y);
+				byte[] texel = [p.R, p.G, p.B, p.A];
+				texel.CopyTo(pixels, (y * width + x) * 4);
+			}
 		}
 
-		image.SaveAsPng(Path.Combine(directory, name));
+		File.WriteAllBytes(Path.Combine(directory, name), PngWriter.Encode(new Screenshot(width, height, pixels)));
 		return name;
 	}
 

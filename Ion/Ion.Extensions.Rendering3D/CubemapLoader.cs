@@ -1,6 +1,3 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-
 using Ion.Extensions.Assets;
 using Ion.Extensions.Graphics;
 using Ion.Extensions.Graphics.Rhi;
@@ -39,12 +36,10 @@ internal sealed class CubemapLoader(Renderer3D renderer, IPersistentStorage stor
 		{
 			var file = FindFace(path, face);
 			using var stream = storage.Assets.Read(file);
-			using var image = Image.Load<Rgba32>(stream);
-			if (image.Width != image.Height) throw new InvalidDataException($"Cube map face '{file}' is {image.Width}x{image.Height}; faces must be square.");
-			if (face == 0) size = image.Width;
-			else if (image.Width != size) throw new InvalidDataException($"Cube map face '{file}' is {image.Width} texels wide; the first face is {size}.");
-			faces[face] = new byte[size * size * 4];
-			image.CopyPixelDataTo(faces[face]);
+			faces[face] = ImageDecoder.Decode(stream, out var width, out var height);
+			if (width != height) throw new InvalidDataException($"Cube map face '{file}' is {width}x{height}; faces must be square.");
+			if (face == 0) size = width;
+			else if (width != size) throw new InvalidDataException($"Cube map face '{file}' is {width} texels wide; the first face is {size}.");
 		}
 
 		return Create(renderer, path, (uint)size, faces);

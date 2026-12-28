@@ -1,6 +1,5 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-
+using Ion.Extensions.Graphics;
+using Ion.Testing;
 using Ion.Tests;
 
 namespace Ion.Tools.Tests;
@@ -140,9 +139,9 @@ public sealed class CliTests
 		var a = Path.Combine(dir, "a.png");
 		var b = Path.Combine(dir, "b.png");
 		var c = Path.Combine(dir, "c.png");
-		Write(a, 8, 8, (x, y) => new Rgba32(10, 20, 30, 255));
-		Write(b, 8, 8, (x, y) => x == 3 && y == 4 ? new Rgba32(200, 20, 30, 255) : new Rgba32(11, 21, 31, 255));
-		Write(c, 4, 4, (x, y) => new Rgba32(0, 0, 0, 255));
+		Write(a, 8, 8, (x, y) => new Rgba8(10, 20, 30, 255));
+		Write(b, 8, 8, (x, y) => x == 3 && y == 4 ? new Rgba8(200, 20, 30, 255) : new Rgba8(11, 21, 31, 255));
+		Write(c, 4, 4, (x, y) => new Rgba8(0, 0, 0, 255));
 
 		var same = ImageDiff.Compare(a, a);
 		Assert.True(same.Matches());
@@ -151,7 +150,7 @@ public sealed class CliTests
 		Assert.Equal(190, off.MaxChannelDifference);
 		Assert.False(off.Matches());
 		Assert.True(off.Matches(maxMismatchRatio: 1.0 / 64));
-		using (var diff = Image.Load<Rgba32>(off.DiffPath!)) Assert.Equal(new Rgba32(255, 0, 0, 255), diff[3, 4]);
+		Assert.Equal(new Rgba8(255, 0, 0, 255), GoldenImage.Load(off.DiffPath!).GetPixel(3, 4));
 		Assert.False(ImageDiff.Compare(c, a).SameSize);
 
 		var (code, output) = Repo.Ion(dir, "diff", b, a, "--tolerance", "2");
@@ -160,11 +159,19 @@ public sealed class CliTests
 		Assert.Equal(0, Repo.Ion(dir, "diff", b, a, "--max-ratio", "0.02").ExitCode);
 		Directory.Delete(dir, recursive: true);
 
-		static void Write(string path, int w, int h, Func<int, int, Rgba32> pixel)
+		static void Write(string path, int w, int h, Func<int, int, Rgba8> pixel)
 		{
-			using var image = new Image<Rgba32>(w, h);
-			for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) image[x, y] = pixel(x, y);
-			image.SaveAsPng(path);
+			var pixels = new List<byte>(w * h * 4);
+			for (var y = 0; y < h; y++)
+			{
+				for (var x = 0; x < w; x++)
+				{
+					var p = pixel(x, y);
+					pixels.AddRange([p.R, p.G, p.B, p.A]);
+				}
+			}
+
+			GoldenImage.Save(new Screenshot(w, h, [.. pixels]), path);
 		}
 	}
 

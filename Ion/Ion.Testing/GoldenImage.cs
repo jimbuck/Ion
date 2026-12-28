@@ -1,6 +1,3 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-
 using Ion.Extensions.Graphics;
 
 namespace Ion.Testing;
@@ -86,13 +83,12 @@ public static class GoldenImage
 		throw new GoldenImageException($"Image does not match golden '{goldenPath}': {comparison}. Actual image written to '{actualPath}'.");
 	}
 
-	/// <summary>Reads a PNG (or any format ImageSharp decodes) as a screenshot.</summary>
+	/// <summary>Reads a PNG (or any format <see cref="ImageDecoder"/> supports) as a screenshot.</summary>
 	public static Screenshot Load(string path)
 	{
-		using var image = Image.Load<Rgba32>(path);
-		var pixels = new byte[image.Width * image.Height * 4];
-		image.CopyPixelDataTo(pixels);
-		return new Screenshot(image.Width, image.Height, pixels);
+		using var stream = File.OpenRead(path);
+		var pixels = ImageDecoder.Decode(stream, out var width, out var height);
+		return new Screenshot(width, height, pixels);
 	}
 
 	/// <summary>Writes <paramref name="screenshot"/> as a PNG, creating the directory.</summary>
@@ -101,8 +97,8 @@ public static class GoldenImage
 		ArgumentNullException.ThrowIfNull(screenshot);
 		var directory = Path.GetDirectoryName(Path.GetFullPath(path));
 		if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-		using var image = Image.LoadPixelData<Rgba32>(screenshot.Rgba, screenshot.Width, screenshot.Height);
-		image.SaveAsPng(path);
+		using var stream = File.Create(path);
+		PngWriter.Write(screenshot, stream);
 	}
 
 	private static void SaveDiff(Screenshot actual, Screenshot expected, int tolerance, string path)
