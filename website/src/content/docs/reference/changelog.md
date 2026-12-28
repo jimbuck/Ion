@@ -10,7 +10,7 @@ This page summarizes the changes. The full, detailed list (every renamed type, e
 
 ## Unreleased (the 0.3 engine)
 
-The 0.3 work rebuilt most of the engine. It is the first version published on NuGet; the engine package is
+The 0.3 work rebuilt most of the engine. It will be the first version published on NuGet; the engine package is
 `IonEngine`.
 
 ### Breaking and behaviour changes

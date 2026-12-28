@@ -76,7 +76,7 @@ foreach ($package in $packages) {
 $owners = @{
     'Ion.Generators.dll'                       = 'Ion.Core'
     'Ion.Extensions.Scenes.Generators.dll'     = 'Ion.Extensions.Scenes'
-    'Ion.Extensions.Networking.Generators.dll' = 'Ion.Extensions.Networking'
+    'Ion.Extensions.Networking.Generators.dll' = 'Ion.Extensions.Networking.Abstractions'
     'Ion.Extensions.Web.Generators.dll'        = 'Ion.Extensions.Web'
 }
 foreach ($generator in $owners.Keys) {
@@ -174,6 +174,31 @@ public sealed class Endpoints
             if (-not (Get-ChildItem Modules/obj -Recurse -Directory -Filter $generator)) { $failures.Add("all modules: $generator did not run.") }
         }
     }
+
+    # A library that declares network types needs only the abstractions; without the generator its messages are unregistered.
+    Write-Host "`n=== networking library"
+    New-Item -ItemType Directory NetworkTypes | Out-Null
+    @"
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Ion.Extensions.Networking.Abstractions" Version="$version" />
+  </ItemGroup>
+</Project>
+"@ | Set-Content NetworkTypes/NetworkTypes.csproj
+    @'
+namespace NetworkTypes;
+
+[Ion.Extensions.Networking.NetworkMessage]
+public struct Greeting { public int Value; }
+'@ | Set-Content NetworkTypes/Greeting.cs
+    & dotnet build NetworkTypes -c Release
+    if ($LASTEXITCODE -ne 0) { $failures.Add('networking library: the build failed.') }
+    elseif (-not (Get-ChildItem NetworkTypes/obj -Recurse -Directory -Filter 'Ion.Extensions.Networking.Generators')) { $failures.Add('networking library: the generator did not run.') }
 }
 finally {
     Pop-Location

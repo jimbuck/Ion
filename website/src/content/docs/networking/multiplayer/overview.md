@@ -33,7 +33,8 @@ dotnet run -- --Ion:Headless=true --Ion:Network:Mode=Server     # a dedicated se
 dotnet run -- --Ion:Network:Mode=Client --Ion:Network:Connect=192.168.1.20
 ```
 
-The game project also references the networking generator as an analyzer, which writes the serializers:
+The networking generator writes the serializers. It comes with the packages; a game that builds against the Ion sources
+references it as an analyzer:
 
 ```xml
 <ProjectReference Include="..\Ion\Ion.Extensions.Networking.Generators\Ion.Extensions.Networking.Generators.csproj"

@@ -121,6 +121,11 @@ jobs:
       with:
         name: release
         path: release
+    # Before any package, so the version belongs to this commit: a new run cannot finish a stopped release from another one.
+    - name: Push the tag
+      run: |
+        git fetch --force release/release.bundle "refs/tags/v$VERSION:refs/tags/v$VERSION"
+        git push origin "refs/tags/v$VERSION"
     # The key lasts an hour, so this comes right before the push.
     - name: Log in to nuget.org
       id: login
@@ -133,10 +138,6 @@ jobs:
       run: >
         dotnet nuget push "release/artifacts/packages/*.nupkg" --skip-duplicate
         --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
-    - name: Push the tag
-      run: |
-        git fetch --force release/release.bundle "refs/tags/v$VERSION:refs/tags/v$VERSION"
-        git push origin "refs/tags/v$VERSION"
     - name: Create the GitHub release
       run: |
         if gh release view "v$VERSION" > /dev/null 2>&1; then echo "Already there."; exit 0; fi

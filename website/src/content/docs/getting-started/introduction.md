@@ -89,7 +89,7 @@ registers what it depends on. "Part of the core" below means the package comes w
 
 | Area | Module (package) | Builder call | Read more |
 |---|---|---|---|
-| Engine core | `Ion`, `Ion.Core` | `AddIon()` / `UseIon()` | [The application](/Ion/concepts/application/) |
+| Engine core | `IonEngine`, `Ion.Core` | `AddIon()` / `UseIon()` | [The application](/Ion/concepts/application/) |
 | 2D rendering | `Ion.Extensions.Rendering2D` (part of the core) | `AddIon()` | [Rendering overview](/Ion/rendering/overview/), [Sprites](/Ion/rendering/sprites/) |
 | Graphics backends | `Ion.Extensions.Graphics.Vulkan`, `.GLES`, `.Headless`, `.Null` | `AddIon()` picks one | [Graphics backends](/Ion/rendering/graphics-backends/) |
 | 3D rendering | `Ion.Extensions.Rendering3D` (part of the core) | `AddRendering3D()` | [3D overview](/Ion/rendering/3d/overview/) |

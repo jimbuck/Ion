@@ -19,13 +19,13 @@ The options:
 |---|---|
 | Dry run | On by default. Publishes nothing. |
 | Prerelease | On by default. `0.3.0-preview.1`, then `0.3.0-preview.2`, and so on. Turn it off for `0.3.0`. |
-| Version | Empty works out the version from the conventional commits since the last release: `feat` raises the minor version, `fix` the patch. Fill it in to choose another one. |
+| Version | Empty works out the version from the conventional commits since the last release: `feat` raises the minor version, `fix` the patch. Fill it in to choose another one; with Prerelease on it needs a suffix, like `0.4.0-preview.1`. |
 
 Versionize counts `feat`, not `feature`, as a minor change, but the pull request title check only accepts `feature`. When a pull
 request adds a feature, change the squash commit title to `feat: ...` while merging, or fill in Version.
 
 If the publish job stops partway, use **Re-run failed jobs** on the same run. It uses the same packages and skips what is
-already published.
+already published. A new run refuses to start then, because the version's tag is already pushed.
 
 `CHANGELOG.md` gets a section made from the commit titles. Notes written by hand stay under its Unreleased heading, so rename
 that heading in a pull request before a stable release.
@@ -38,8 +38,8 @@ that heading in a pull request before a stable release.
 
 ## Add a package
 
-Set `<IsPackable>true</IsPackable>` and a `<Description>` in the project, and add its id to `build/packages.txt`. Nothing
-packs otherwise. The rest of the metadata is in `Directory.Build.props`. A source generator ships inside the package it
+Add the project to `Ion.sln`, set `<IsPackable>true</IsPackable>` and a `<Description>` in it, and add its id to
+`build/packages.txt`. Nothing packs otherwise. The rest of the metadata is in `Directory.Build.props`. A source generator ships inside the package it
 belongs to, under `analyzers/dotnet/cs`, and in that package only: a generator that arrives twice breaks every game's build.
 
 The engine's package id is `IonEngine`, because an unrelated package has the id `Ion`. Its assembly and namespace are `Ion`.

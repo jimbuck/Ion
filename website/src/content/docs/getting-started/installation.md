@@ -55,8 +55,11 @@ local folder:
 git clone https://github.com/jimbuck/Ion.git
 cd Ion
 dotnet pack Ion/Ion.Tools -c Release -o out
+dotnet tool uninstall -g Ion.Tools   # if it is installed
 dotnet tool install -g Ion.Tools --add-source out
 ```
+
+If the version in the checkout is already on nuget.org, .NET may install that one instead.
 
 The repository's npm scripts do the same: `npm run install:tools` packs and installs (or updates) the tool, and
 `npm run ion -- new 2d MyGame` runs it from source without installing (`dotnet run --project Ion/Ion.Tools -- new 2d MyGame`).
@@ -96,7 +99,7 @@ usual `-n <Name>` and `-o <dir>` set the name and the folder.
 ## 3. Packages or sources
 
 A generated game references the `IonEngine` package (and `Ion.Testing` in the test project) at the version in
-`Directory.Build.props`:
+`Directory.Build.props` (yours shows the version of the templates you installed):
 
 ```xml title="Directory.Build.props"
 <IonVersion>0.3.0</IonVersion>

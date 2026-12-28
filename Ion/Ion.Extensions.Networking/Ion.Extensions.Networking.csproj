@@ -38,9 +38,4 @@
     <!-- network.status remote method (IRemoteMethodProvider); no dependency on the remote server itself. -->
     <ProjectReference Include="..\Ion.Extensions.Remote.Abstractions\Ion.Extensions.Remote.Abstractions.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <!-- Ship the networking generator as an analyzer of this package. It does not run on this project. -->
-    <ProjectReference Include="..\Ion.Extensions.Networking.Generators\Ion.Extensions.Networking.Generators.csproj" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;RuntimeIdentifier;SelfContained" />
-    <None Include="..\Ion.Extensions.Networking.Generators\bin\$(Configuration)\netstandard2.0\Ion.Extensions.Networking.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
-  </ItemGroup>
 </Project>

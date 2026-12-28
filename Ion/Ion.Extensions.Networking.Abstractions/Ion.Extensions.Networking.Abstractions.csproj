@@ -25,4 +25,10 @@
     <ProjectReference Include="..\Ion.Core.Abstractions\Ion.Core.Abstractions.csproj" />
     <ProjectReference Include="..\Ion.Extensions.Ecs.Abstractions\Ion.Extensions.Ecs.Abstractions.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Ship the networking generator as an analyzer of this package. It does not run on this project. It is here
+         and not in Ion.Extensions.Networking so that a library declaring network types with only this package gets it. -->
+    <ProjectReference Include="..\Ion.Extensions.Networking.Generators\Ion.Extensions.Networking.Generators.csproj" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;RuntimeIdentifier;SelfContained" />
+    <None Include="..\Ion.Extensions.Networking.Generators\bin\$(Configuration)\netstandard2.0\Ion.Extensions.Networking.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
 </Project>
