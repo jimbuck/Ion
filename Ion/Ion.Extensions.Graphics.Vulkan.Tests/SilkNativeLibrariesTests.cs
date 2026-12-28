@@ -42,6 +42,23 @@ public class SilkNativeLibrariesTests
 	}
 
 	[Fact, Trait(CATEGORY, UNIT)]
+	public void InstallingTheResolverDoesNotDisturbALibraryLoadInProgress()
+	{
+		// Another thread's load is part way through Silk.NET's list when the resolver is installed.
+		var resolver = new DefaultPathResolver();
+		var count = resolver.Resolvers.Count;
+		using var load = resolver.Resolvers.GetEnumerator();
+		Assert.True(load.MoveNext());
+
+		SilkNativeLibraries.Install(resolver);
+
+		for (var i = 1; i < count; i++) Assert.True(load.MoveNext());
+		Assert.False(load.MoveNext());
+		Assert.Equal(count + 1, resolver.Resolvers.Count);
+		Assert.Equal(SilkNativeLibraries.AppLocalRuntimesCandidates, resolver.Resolvers[^1]);
+	}
+
+	[Fact, Trait(CATEGORY, UNIT)]
 	public void TheResolverIsAppendedToSilkOnceAndSilkThenProbesTheRuntimesFolder()
 	{
 		SilkNativeLibraries.EnsureResolver();

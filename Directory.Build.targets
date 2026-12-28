@@ -11,6 +11,15 @@
     <None Include="$(MSBuildThisFileDirectory)docs\brand\ion-mark.png" Pack="true" PackagePath="icon.png" Visible="false" />
   </ItemGroup>
 
+  <!--
+    Tests that assert "allocates nothing" read GC.GetAllocatedBytesForCurrentThread. When a background GC runs meanwhile (the
+    other test classes cause them), the runtime can count the unused rest of the thread's allocation buffer, a few KB, as
+    allocated. Without background GCs the count is exact.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
   <Target Name="AddInternalsVisibleTo" BeforeTargets="BeforeCompile">
     <!-- Add default suffix if there is no InternalsVisibleTo or InternalsVisibleToSuffix defined -->
     <ItemGroup Condition="@(InternalsVisibleToSuffix-&gt;Count()) == 0 AND @(InternalsVisibleTo-&gt;Count()) == 0">

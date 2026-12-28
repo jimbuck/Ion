@@ -19,14 +19,28 @@ namespace Ion.Extensions.Windowing;
 /// </remarks>
 public static class SilkNativeLibraries
 {
-	private static int _installed;
+	private static readonly Lock InstallLock = new();
+	private static bool _installed;
 
-	/// <summary>Appends the app-local runtimes resolver to Silk.NET's default path resolver, once.</summary>
+	/// <summary>
+	/// Appends the app-local runtimes resolver to Silk.NET's default path resolver, once. Safe while other threads load
+	/// native libraries through Silk.NET; when it returns, the resolver is installed.
+	/// </summary>
 	public static void EnsureResolver()
 	{
-		if (Interlocked.Exchange(ref _installed, 1) == 1) return;
-		if (PathResolver.Default is DefaultPathResolver resolver) resolver.Resolvers.Add(AppLocalRuntimesCandidates);
+		lock (InstallLock)
+		{
+			if (_installed) return;
+			if (PathResolver.Default is DefaultPathResolver resolver) Install(resolver);
+			_installed = true;
+		}
 	}
+
+	/// <summary>
+	/// Appends the resolver by replacing the list. Silk.NET enumerates the list without a lock whenever any binding loads
+	/// its native library, so adding to it in place makes a load on another thread throw "Collection was modified".
+	/// </summary>
+	internal static void Install(DefaultPathResolver resolver) => resolver.Resolvers = [.. resolver.Resolvers, AppLocalRuntimesCandidates];
 
 	/// <summary>
 	/// The existing app-local <c>runtimes/{rid}/native</c> files for a bare library <paramref name="name"/>; nothing for a

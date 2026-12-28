@@ -183,8 +183,7 @@ public sealed unsafe class VulkanDevice : IGraphicsDevice
 	private static readonly Lock LoaderLock = new();
 
 	/// <summary>
-	/// Loads the Vulkan API. Silk.NET's native library resolver is not thread-safe (it can throw "Collection was modified"
-	/// when two threads load at once, as parallel tests do), so Ion's loads take turns.
+	/// Loads the Vulkan API. Silk.NET does not document its native library loader as thread-safe, so Ion's loads take turns.
 	/// </summary>
 	private static Vk LoadApi()
 	{
