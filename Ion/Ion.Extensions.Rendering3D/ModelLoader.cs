@@ -1,7 +1,5 @@
 using System.Numerics;
 
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 using Ion.Extensions.Assets;
 using Ion.Extensions.Graphics;
@@ -13,7 +11,7 @@ namespace Ion.Extensions.Rendering3D;
 /// <summary>
 /// Loads glTF 2.0 models (<c>.gltf</c> with external or embedded buffers, and <c>.glb</c>) as <see cref="IModel"/>: every
 /// triangle primitive becomes a mesh, every material a <see cref="PbrMaterial"/> (or an <see cref="UnlitMaterial"/> with
-/// <c>KHR_materials_unlit</c>), every image a texture (decoded with ImageSharp like the 2D loader, straight alpha, full
+/// <c>KHR_materials_unlit</c>), every image a texture (decoded like the 2D loader, straight alpha, full
 /// mip chain, through the 2D renderer's <see cref="TextureFactory"/> so the sprite batch can draw it too), and the node
 /// hierarchy of the default scene is kept. Every skin becomes a <see cref="Skeleton"/> (<see cref="IModel.Skins"/>) and
 /// every animation an <see cref="AnimationClip"/> of the skin whose joints it animates (<see cref="IModel.Animations"/>).
@@ -55,10 +53,9 @@ internal sealed class ModelLoader(Renderer3D renderer, IPersistentStorage storag
 			}
 			else
 			{
-				using var decoded = Image.Load<Rgba32>(image.Data);
-				var pixels = new byte[decoded.Width * decoded.Height * 4];
-				decoded.CopyPixelDataTo(pixels);
-				var texture = factory.Create($"{name}#{image.Name}", (uint)decoded.Width, (uint)decoded.Height, pixels, premultiply: false);
+				using var stream = new MemoryStream(image.Data);
+				var pixels = ImageDecoder.Decode(stream, out var width, out var height);
+				var texture = factory.Create($"{name}#{image.Name}", (uint)width, (uint)height, pixels, premultiply: false);
 				owned.Add(texture);
 				images[i] = renderer.CreateTexture(texture);
 			}

@@ -1,4 +1,3 @@
-using SixLabors.ImageSharp;
 
 using Ion.Extensions.Assets;
 
@@ -63,8 +62,8 @@ public sealed class NullTexture2D : ITexture2D
 }
 
 /// <summary>
-/// Loads <see cref="ITexture2D"/> assets for the headless backend: reads the image header (with ImageSharp's
-/// <see cref="Image.Identify(Stream)"/>) for its width and height without decoding pixels or touching a GPU. Supports hot
+/// Loads <see cref="ITexture2D"/> assets for the headless backend: reads the image header (with
+/// <see cref="ImageDecoder.ReadSize"/>) for its width and height without decoding pixels or touching a GPU. Supports hot
 /// reload in place: a reloaded <see cref="NullTexture2D"/> takes the new file's size.
 /// </summary>
 public sealed class NullTexture2DLoader(IPersistentStorage storage) : IAssetLoader<ITexture2D>, IReloadableAssetLoader
@@ -72,7 +71,7 @@ public sealed class NullTexture2DLoader(IPersistentStorage storage) : IAssetLoad
 	public Type AssetType { get; } = typeof(ITexture2D);
 
 	/// <exception cref="FileNotFoundException">The file does not exist.</exception>
-	/// <exception cref="InvalidDataException">The file is not an image format ImageSharp recognizes.</exception>
+	/// <exception cref="InvalidDataException">The file is not an image format <see cref="ImageDecoder"/> supports.</exception>
 	public ITexture2D Load(string path)
 	{
 		using var stream = storage.Assets.Read(path);
@@ -84,7 +83,7 @@ public sealed class NullTexture2DLoader(IPersistentStorage storage) : IAssetLoad
 	/// any other asset type.
 	/// </summary>
 	/// <exception cref="FileNotFoundException">The file does not exist.</exception>
-	/// <exception cref="InvalidDataException">The file is not an image format ImageSharp recognizes.</exception>
+	/// <exception cref="InvalidDataException">The file is not an image format <see cref="ImageDecoder"/> supports.</exception>
 	public bool TryReload(IAsset asset, string path)
 	{
 		if (asset is not NullTexture2D texture) return false;
@@ -97,19 +96,19 @@ public sealed class NullTexture2DLoader(IPersistentStorage storage) : IAssetLoad
 	/// <summary>
 	/// Reads the size of the image in <paramref name="stream"/> into a <see cref="NullTexture2D"/> named <paramref name="name"/>.
 	/// </summary>
-	/// <exception cref="InvalidDataException">The stream is not an image format ImageSharp recognizes.</exception>
+	/// <exception cref="InvalidDataException">The stream is not an image format <see cref="ImageDecoder"/> supports.</exception>
 	public static NullTexture2D Read(string name, Stream stream)
 	{
-		ImageInfo info;
+		int width, height;
 		try
 		{
-			info = Image.Identify(stream);
+			(width, height) = ImageDecoder.ReadSize(stream);
 		}
-		catch (Exception ex) when (ex is UnknownImageFormatException or InvalidImageContentException)
+		catch (InvalidDataException ex)
 		{
 			throw new InvalidDataException($"Texture '{name}' is not a supported image: {ex.Message}", ex);
 		}
 
-		return new NullTexture2D(name, (uint)info.Width, (uint)info.Height);
+		return new NullTexture2D(name, (uint)width, (uint)height);
 	}
 }

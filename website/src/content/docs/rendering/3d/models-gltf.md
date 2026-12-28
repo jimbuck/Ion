@@ -190,7 +190,7 @@ Converted on load:
 - glTF's linear color factors are converted to Ion's sRGB `Color`s. Emissive factors above 1 keep their hue in
   `Emissive` and their magnitude in `EmissiveIntensity`.
 - A primitive without a material gets glTF's default: white, metallic 1, roughness 1.
-- Images are decoded with ImageSharp (straight alpha, CPU mip chain) and created through the 2D renderer's
+- Images are decoded with StbImageSharp (straight alpha, CPU mip chain) and created through the 2D renderer's
   `TextureFactory`, so the sprite batch can draw them too.
 
 **Not supported** (a clear `InvalidDataException`): glTF 1.0, sparse accessors, and any *required* extension other than
