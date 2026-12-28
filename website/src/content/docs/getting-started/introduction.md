@@ -135,7 +135,7 @@ requirements.
 Ion builds on [Silk.NET](https://github.com/dotnet/Silk.NET) (windowing, input, Vulkan, OpenGL ES, OpenAL, Shaderc and
 SPIRV-Cross), [Arch](https://github.com/genaray/Arch) (ECS), Box2D and BepuPhysics (physics),
 [FontStashSharp](https://github.com/FontStashSharp/FontStashSharp) (text) and
-[ImageSharp](https://github.com/SixLabors/ImageSharp) (image decoding). It is
+[StbImageSharp](https://github.com/StbSharp/StbImageSharp) (image decoding). It is
 [MIT licensed](https://github.com/jimbuck/Ion/blob/main/LICENSE).
 
 ## See also

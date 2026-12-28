@@ -390,7 +390,7 @@ backends, one set of renderers and golden images:
     - Text: `DrawString` lays a string out once with FontStashSharp and caches the glyph quads per font and string, so
       drawing the same text every frame allocates nothing; glyphs live in an atlas owned by the renderer.
       `IFont.MeasureString` and `LineHeight` are implemented.
-    - Textures are decoded with ImageSharp, premultiplied, given a full mip chain and uploaded with `IQueue.WriteTexture`.
+    - Textures are decoded with StbImageSharp, premultiplied, given a full mip chain and uploaded with `IQueue.WriteTexture`.
       Hot reload updates a texture in place when its size is unchanged.
     - Statistics for the metrics module: `ISpriteBatchStatistics.LastFrameStatistics` (draw calls, sprites, triangles).
   - **RHI** (`Ion.Extensions.Graphics.Rhi`, in `Ion.Extensions.Graphics.Abstractions`): a small WebGPU-shaped abstraction:
@@ -775,7 +775,7 @@ Adds support for scenes that each have their own scope for dependency injection 
 
 ## Built Using/Inspired By
   - [Silk.NET](https://github.com/dotnet/Silk.NET) for windowing, input, Vulkan, Shaderc and SPIRV-Cross
-  - [FontStashSharp](https://github.com/FontStashSharp/FontStashSharp) for text and [ImageSharp](https://github.com/SixLabors/ImageSharp) for image decoding
+  - [FontStashSharp](https://github.com/FontStashSharp/FontStashSharp) for text and [StbImageSharp](https://github.com/StbSharp/StbImageSharp) for image decoding
   - [Peridot by Ezequias Silva](https://github.com/ezequias2d/peridot) for Sprite Batch
   - [Coroutines by ChevyRay](https://github.com/ChevyRay/Coroutines)
 

@@ -1,5 +1,6 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using Ion.Extensions.Graphics;
+
+using StbImageSharp;
 
 namespace Ion.Tools;
 
@@ -29,8 +30,8 @@ public static class ImageDiff
 	/// <summary>Compares the PNG at <paramref name="actualPath"/> with <paramref name="expectedPath"/>.</summary>
 	public static ImageDiffResult Compare(string actualPath, string expectedPath, int tolerance = 2, string? diffPath = null)
 	{
-		using var actual = Image.Load<Rgba32>(actualPath);
-		using var expected = Image.Load<Rgba32>(expectedPath);
+		var actual = Load(actualPath);
+		var expected = Load(expectedPath);
 		if (actual.Width != expected.Width || actual.Height != expected.Height)
 		{
 			return new ImageDiffResult(false, actual.Width, actual.Height, actual.Width * actual.Height, 255, null);
@@ -38,19 +39,16 @@ public static class ImageDiff
 
 		var mismatched = 0;
 		var max = 0;
-		using var diff = new Image<Rgba32>(actual.Width, actual.Height);
-		for (var y = 0; y < actual.Height; y++)
+		var diff = new byte[actual.Data.Length];
+		for (var i = 0; i < diff.Length; i += 4)
 		{
-			for (var x = 0; x < actual.Width; x++)
-			{
-				var a = actual[x, y];
-				var e = expected[x, y];
-				var d = Math.Max(Math.Max(Math.Abs(a.R - e.R), Math.Abs(a.G - e.G)), Math.Max(Math.Abs(a.B - e.B), Math.Abs(a.A - e.A)));
-				max = Math.Max(max, d);
-				var bad = d > tolerance;
-				if (bad) mismatched++;
-				diff[x, y] = bad ? new Rgba32(255, 0, 0, 255) : new Rgba32((byte)(e.R / 4), (byte)(e.G / 4), (byte)(e.B / 4), 255);
-			}
+			var d = 0;
+			for (var channel = 0; channel < 4; channel++) d = Math.Max(d, Math.Abs(actual.Data[i + channel] - expected.Data[i + channel]));
+			max = Math.Max(max, d);
+			var bad = d > tolerance;
+			if (bad) mismatched++;
+			for (var channel = 0; channel < 3; channel++) diff[i + channel] = bad ? (byte)(channel == 0 ? 255 : 0) : (byte)(expected.Data[i + channel] / 4);
+			diff[i + 3] = 255;
 		}
 
 		string? written = null;
@@ -58,10 +56,17 @@ public static class ImageDiff
 		{
 			var full = Path.GetFullPath(diffPath);
 			Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-			diff.SaveAsPng(full);
+			using var stream = File.Create(full);
+			PngEncoder.Write(stream, actual.Width, actual.Height, diff);
 			written = full;
 		}
 
 		return new ImageDiffResult(true, actual.Width, actual.Height, mismatched, max, written);
+	}
+
+	private static ImageResult Load(string path)
+	{
+		using var stream = File.OpenRead(path);
+		return ImageResult.FromStream(new StbStream(stream), ColorComponents.RedGreenBlueAlpha);
 	}
 }

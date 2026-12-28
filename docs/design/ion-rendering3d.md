@@ -252,7 +252,7 @@ so the material conventions do not change.
   `InvalidDataException`): sparse accessors, required extensions other than the two above (Draco, meshopt, texture
   transforms), glTF 1.0. Ignored: skins, animations, morph targets, cameras, lights, samplers (one trilinear repeat
   sampler per material). Every primitive becomes a mesh (with generated normals and tangents when missing), images are
-  decoded with ImageSharp like the 2D loader (straight alpha, CPU mip chain) and created through the 2D renderer's
+  decoded with StbImageSharp like the 2D loader (straight alpha, CPU mip chain) and created through the 2D renderer's
   `TextureFactory`, so the sprite batch can draw them too. `IModel` exposes the node tree (`ModelNode`: name, parent,
   children, local `Transform`, `ModelMatrix`, primitives), the handles and the model-space bounds; `batch.Draw(model,
   world)` submits every primitive.

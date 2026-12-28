@@ -6,9 +6,6 @@ using Ion.Extensions.Graphics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-
 namespace Ion.Tests;
 
 /// <summary>
@@ -102,8 +99,7 @@ public sealed class HotReloadTests : IDisposable
 	{
 		var full = Path.Combine(_root, path);
 		Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-		using var image = new Image<Rgba32>(width, height);
-		image.SaveAsPng(full);
+		File.WriteAllBytes(full, PngWriter.Encode(new Screenshot(width, height, new byte[width * height * 4])));
 	}
 
 	private void WriteText(string path, string text) => File.WriteAllText(Path.Combine(_root, path), text);

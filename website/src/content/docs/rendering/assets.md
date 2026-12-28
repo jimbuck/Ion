@@ -63,7 +63,7 @@ headless rendering, and under `--headless` (where the null loaders read only wha
 
 | Interface | Files | Loader (registered by) | Headless (`--headless`) |
 |---|---|---|---|
-| `ITexture2D` | PNG, JPEG and other formats ImageSharp decodes | 2D renderer (`AddIon`) | Size read from the image header, no pixels |
+| `ITexture2D` | PNG, JPEG, BMP, TGA, GIF (first frame) and PSD | 2D renderer (`AddIon`) | Size read from the image header, no pixels |
 | `IFontSet` | `.ttf`, `.otf` | 2D renderer (`AddIon`) | Monospaced stand-in font |
 | `ISoundEffect` | WAV, OGG Vorbis, MP3 | Audio (`AddIon`) | Decoded, played by the null output |
 | `IModel` | glTF 2.0 `.gltf` and `.glb` | 3D renderer (`AddRendering3D`) | Geometry and materials loaded, textures are placeholders |
@@ -75,7 +75,7 @@ and [Audio](/Ion/interaction/audio/) for sounds.
 
 ### What the texture loader does
 
-The 2D renderer's texture loader decodes the image with ImageSharp to RGBA8, **premultiplies alpha**, builds the full
+The 2D renderer's texture loader decodes the image with StbImageSharp to RGBA8, **premultiplies alpha**, builds the full
 mip chain on the CPU (a 2x2 box filter of the premultiplied texels), and uploads every level with `IQueue.WriteTexture`.
 Nothing waits for the GPU. The resulting `ITexture2D` has `Width`, `Height` and `MipLevels`.
 

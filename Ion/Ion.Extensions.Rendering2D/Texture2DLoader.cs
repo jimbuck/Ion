@@ -1,8 +1,5 @@
 using System.Runtime.InteropServices;
 
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-
 using Ion.Extensions.Assets;
 using Ion.Extensions.Graphics;
 using Ion.Extensions.Graphics.Rhi;
@@ -10,7 +7,7 @@ using Ion.Extensions.Graphics.Rhi;
 namespace Ion.Extensions.Rendering2D;
 
 /// <summary>
-/// Loads <see cref="ITexture2D"/> assets for the 2D renderer: decodes the image with ImageSharp, premultiplies alpha,
+/// Loads <see cref="ITexture2D"/> assets for the 2D renderer: decodes the image with <see cref="ImageDecoder"/>, premultiplies alpha,
 /// builds the full mip chain on the CPU (2x2 box filter of the premultiplied texels) and uploads every level with
 /// <see cref="IQueue.WriteTexture"/> (staged per frame; nothing waits for the GPU).
 /// </summary>
@@ -47,12 +44,10 @@ internal sealed class Texture2DLoader(IGraphicsFrame frame, IPersistentStorage s
 	private List<byte[]> Decode(string path, out uint width, out uint height)
 	{
 		using var stream = storage.Assets.Read(path);
-		using var image = Image.Load<Rgba32>(stream);
-		width = (uint)image.Width;
-		height = (uint)image.Height;
-		var pixels = new byte[image.Width * image.Height * 4];
-		image.CopyPixelDataTo(pixels);
-		return BuildMipChain(pixels, image.Width, image.Height);
+		var pixels = ImageDecoder.Decode(stream, out var w, out var h);
+		width = (uint)w;
+		height = (uint)h;
+		return BuildMipChain(pixels, w, h);
 	}
 
 	private static void Upload(IQueue queue, ITexture texture, List<byte[]> levels, uint width, uint height)
