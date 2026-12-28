@@ -10,8 +10,8 @@ This page summarizes the changes. The full, detailed list (every renamed type, e
 
 ## Unreleased (the 0.3 engine)
 
-The 0.3 work rebuilt most of the engine. Released versions stop at 0.2.5; the templates already reference
-`IonVersion` 0.3.0.
+The 0.3 work rebuilt most of the engine. It will be the first version published on NuGet; the engine package is
+`IonEngine`.
 
 ### Breaking and behaviour changes
 

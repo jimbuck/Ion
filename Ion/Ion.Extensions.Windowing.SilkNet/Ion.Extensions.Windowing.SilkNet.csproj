@@ -6,6 +6,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Windowing</RootNamespace>
     <Description>Silk.NET windowing and input for Ion: a GLFW or SDL window created and pumped by Ion's game loop (never IWindow.Run), with keyboard, mouse, text and gamepad input fed into the shared InputTracker.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleToSuffix Include=".Tests" />

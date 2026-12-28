@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
+    <IsPackable>true</IsPackable>
+    <Description>Ion asset abstractions: IAssetManager, asset loaders, asset ids and AssetReloadedEvent.</Description>
   </PropertyGroup>
 
   <ItemGroup>

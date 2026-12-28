@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Ecs</RootNamespace>
     <Description>Ion's ECS module on Arch 2.1: AddEcs()/UseEcs(), a World per scene scope, Commands played back at the end of every stage, generated [Query] loops, transform propagation (2D and 3D, Parent/Children), sprite animation, NameRegistry, FrameStats.Entities and JSON/binary world serialization.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Ecs.Tests" />

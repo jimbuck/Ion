@@ -11,5 +11,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.UI</RootNamespace>
     <Description>Ion UI abstractions: IUiTree, the inspectable widget tree of Ion.Extensions.UI (paths, kinds, text, rectangles, enabled/focused state and values) with queued Click, SetValue, Focus, Type and Back commands applied at the start of the next frame's Update.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
 </Project>

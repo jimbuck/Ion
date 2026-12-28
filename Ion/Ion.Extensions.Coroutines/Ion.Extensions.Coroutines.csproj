@@ -4,6 +4,8 @@
     <IsAotCompatible>true</IsAotCompatible>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Description>Ion's coroutine module: a shared coroutine runner stepped in the Update stage.</Description>
   </PropertyGroup>
   <ItemGroup>
     <!-- The Ion schedule generator: intercepts this project's registrations (reflection-free) and summarizes its Use* helpers. -->

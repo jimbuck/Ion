@@ -197,7 +197,7 @@ original's place. A module initializer also registers every query component (par
 
 ### Without the generator
 
-If a project is compiled without `Ion.Generators` (it ships as an analyzer of the `Ion` package, so this is rare),
+If a project is compiled without `Ion.Generators` (it ships as an analyzer of `Ion.Core`, so this is rare),
 `QueryAttribute` binds the method by reflection instead. The rules are the same (checked at schedule build time, with the
 same messages), the results are identical, but every component is boxed: about 28 times slower and allocating.
 

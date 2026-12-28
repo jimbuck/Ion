@@ -1,0 +1,59 @@
+name: Packages
+
+# Packs every NuGet package and makes games from them (build/check-packages.ps1), without publishing anything.
+on:
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    # Uploaded even when the check fails, so the other systems still report.
+    - name: Pack and check
+      shell: pwsh
+      run: build/check-packages.ps1 -Pack
+    - uses: actions/upload-artifact@v7
+      if: ${{ !cancelled() }}
+      with:
+        name: packages
+        path: artifacts/packages
+        if-no-files-found: error
+
+  use:
+    needs: pack
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - uses: actions/download-artifact@v8
+      with:
+        name: packages
+        path: artifacts/packages
+    - name: Check
+      shell: pwsh
+      run: build/check-packages.ps1

@@ -78,7 +78,7 @@ All three templates share this shape (shown for a game named `Arena`):
 </Project>
 ```
 
-With `IonSource` empty, the game references the `Ion` package and the tests `Ion.Testing`, both at `$(IonVersion)`.
+With `IonSource` empty, the game references the `IonEngine` package and the tests `Ion.Testing`, both at `$(IonVersion)`.
 With a path, they switch to project references into the checkout (`Ion/Ion/Ion.csproj`, the `Ion.Generators` analyzer,
 `Ion/Ion.Testing/Ion.Testing.csproj`) and import the checkout's `build/Ion.Publish.props` and `.targets`, so
 `dotnet publish -p:IonTarget=linux-x64` and `ion publish` work. You can change `IonSource` by hand at any time.

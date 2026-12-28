@@ -42,7 +42,7 @@ Import `Ion.Shaders.targets` and list your shaders as `IonShader` items:
 
 :::note
 `Ion.Shaders.targets` lives in the Ion source tree (`Ion/Ion.Shaders/`) and builds the `Ion.Shaders` compiler project
-before your project. It is not part of the `Ion` NuGet package yet, so a project that compiles its own shaders needs a
+before your project. It is not part of the `IonEngine` NuGet package yet, so a project that compiles its own shaders needs a
 checkout of the Ion repository to import it from.
 :::
 

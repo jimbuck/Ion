@@ -46,7 +46,7 @@ See [Services and configuration](/Ion/concepts/services-and-configuration/) for 
 
 ## Core (Ion)
 
-Bound to `GameConfig` from the `Ion` section, plus keys read directly by the core and the `Ion` package.
+Bound to `GameConfig` from the `Ion` section, plus keys read directly by the core and the `IonEngine` package.
 
 | Key | Type | Default | Description |
 |---|---|---|---|

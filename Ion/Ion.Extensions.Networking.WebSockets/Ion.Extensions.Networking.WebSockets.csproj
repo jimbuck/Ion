@@ -12,6 +12,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Networking.WebSockets</RootNamespace>
     <Description>Ion's WebSocket transport for the networking module: AddWebSocketTransport(), an INetworkTransport whose server runs on the HTTP module's listener and whose client is ClientWebSocket; packets reach the game thread through a pooled queue.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Networking.Tests" />

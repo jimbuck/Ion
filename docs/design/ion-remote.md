@@ -15,7 +15,7 @@ dotnet run -- --remote-stdio                 # JSON-RPC on stdin/stdout instead 
 ion remote world.query '{"name":"Ball*"}'    # from a shell, with the token file
 ```
 
-`AddIon`/`UseIon` register the module in every game, and it does nothing unless enabled. Without the `Ion` meta package:
+`AddIon`/`UseIon` register the module in every game, and it does nothing unless enabled. Without the `IonEngine` package:
 `services.AddRemote(configuration)` and `app.UseRemote()`.
 
 Configuration (`Ion:Remote`, class `RemoteOptions`):

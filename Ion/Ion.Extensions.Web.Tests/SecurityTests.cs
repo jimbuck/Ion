@@ -157,5 +157,13 @@ public class SecurityTests
 		Assert.Equal(2, game.Server.ConnectionCount);
 		var third = game.Raw("GET /number HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
 		Assert.StartsWith("HTTP/1.1 503", third, StringComparison.Ordinal);
+
+		// A request that arrives after the refusal must not reset the connection, which would discard the answer.
+		using var late = new System.Net.Sockets.TcpClient("127.0.0.1", game.Port) { ReceiveTimeout = 5000 };
+		Thread.Sleep(100);
+		var stream = late.GetStream();
+		stream.Write("GET /number HTTP/1.1\r\n"u8);
+		Thread.Sleep(50);
+		Assert.StartsWith("HTTP/1.1 503", WebGame.ReadAll(stream), StringComparison.Ordinal);
 	}
 }

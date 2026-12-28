@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Physics2D</RootNamespace>
     <Description>Ion 2D physics remote methods: physics2d.bodies (watchable) and physics2d.raycast on the remote protocol, for agents and tools inspecting a running simulation.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ion.Extensions.Physics2D\Ion.Extensions.Physics2D.csproj" />

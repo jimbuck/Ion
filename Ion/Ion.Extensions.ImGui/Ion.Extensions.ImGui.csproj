@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.ImGui</RootNamespace>
     <Description>Dear ImGui for Ion: AddImGui()/UseImGui() run Hexa.NET.ImGui with Ion's input, clock and RHI (a pipeline of its own, drawn on top of the frame), with texture registration and input-capture flags for the game.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.ImGui.Tests" />

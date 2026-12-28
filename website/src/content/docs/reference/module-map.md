@@ -18,8 +18,9 @@ game.UseEcsRendering3D().UsePhysics3D().UseSystem<GameSystem>();
 game.Run();
 ```
 
-Every package targets `net10.0`. The templates reference `Ion`, `Ion.Extensions.Ecs` and `Ion.Testing` by package
-(`IonVersion` 0.3.0); the samples in the repository use project references. Package ids are the project names below.
+Every package targets `net10.0`. The templates reference `IonEngine`, `Ion.Extensions.Ecs` and `Ion.Testing` by
+package (`IonVersion`); the samples in the repository use project references. Package ids are the project names below, except
+that the `Ion` project is the package `IonEngine` (its assembly and namespace are `Ion`). Use one version for all of them.
 
 ## What a module pulls in
 
@@ -44,10 +45,10 @@ composing the engine by hand, as the Scenes and Quad samples do. With them you r
 
 | Package | Purpose | Entry points | Depends on |
 |---|---|---|---|
-| `Ion` | The batteries-included engine package: the `AddIon`/`UseIon` composition, headless selection, run settings (`Ion:Run:*`), the built-in scene fade (`SceneFadeSystem`) and the builder forms of the core modules. Ships the schedule generator as an analyzer. | `AddIon`, `UseIon`, `AddRendering3D`, `UseRendering3D`, `AddGraphics`, `UseGraphics`, `AddSceneFade`, `UseSceneFade`, builder `AddAudio`, `AddMetrics`, `AddScenes`, `AddCoroutines`, `AddAssets`, `AddRemote` | `Ion.Core`, Assets, Audio, Coroutines, Metrics, Graphics.Null, Graphics.Headless, Windowing.SilkNet, Rendering2D, Rendering3D, Scenes, Remote |
+| `Ion` (package `IonEngine`) | The batteries-included engine package: the `AddIon`/`UseIon` composition, headless selection, run settings (`Ion:Run:*`), the built-in scene fade (`SceneFadeSystem`) and the builder forms of the core modules. The schedule generator comes with `Ion.Core`. | `AddIon`, `UseIon`, `AddRendering3D`, `UseRendering3D`, `AddGraphics`, `UseGraphics`, `AddSceneFade`, `UseSceneFade`, builder `AddAudio`, `AddMetrics`, `AddScenes`, `AddCoroutines`, `AddAssets`, `AddRemote` | `Ion.Core`, Assets, Audio, Coroutines, Metrics, Graphics.Null, Graphics.Headless, Windowing.SilkNet, Rendering2D, Rendering3D, Scenes, Remote |
 | `Ion.Core` | The application builder, game loop, schedule runtime, event bus, storage and input plumbing. Ships the schedule generator as an analyzer. | `IonApplication.CreateBuilder`, `AddSystem`, `UseEvents`, `AddScriptedInput`, `AddInputRecording`, `AddInputPlayback` | `Ion.Core.Abstractions`, `Ion.Extensions.Metrics.Abstractions`, Microsoft.Extensions.Hosting |
 | `Ion.Core.Abstractions` | The types games and libraries compile against: stages and step attributes, `StageOrder`, `GameTime`, `IEvents`, `IInputState` and `InputTracker`, `GameConfig`, `StorageConfig`, `InputConfig`, schedule model, diagnostics codes, frame stats. | `UseSystem`, `AddInputTracker`, `AddScriptedInput`, `AddInputRecording`, `AddInputPlayback` (service forms), function steps (`app.Update(...)` and friends) | Microsoft.Extensions abstractions (`Ion.Core.InternalGenerators` at build time) |
-| `Ion.Generators` | Source generator: the compile-time schedule and composition root, interceptors, the generated event bus, `[Query]` loops, diagnostics `ION001` to `ION014`, `ION101` to `ION106`, `ION301` to `ION308`. | (analyzer) | Roslyn 4.4 (`netstandard2.0`) |
+| `Ion.Generators` | Source generator: the compile-time schedule and composition root, interceptors, the generated event bus, `[Query]` loops, diagnostics `ION001` to `ION014`, `ION101` to `ION106`, `ION301` to `ION308`. Not a package: ships in `Ion.Core`. | (analyzer) | Roslyn 4.4 (`netstandard2.0`) |
 | `Ion.Core.InternalGenerators` | An internal generator used while building `Ion.Core.Abstractions` and `Ion.Extensions.Scenes.Abstractions`. Not a package. | (analyzer) | Roslyn 4.4 (`netstandard2.0`) |
 
 ## Assets, audio, coroutines, scenes, metrics
@@ -63,7 +64,7 @@ composing the engine by hand, as the Scenes and Quad samples do. With them you r
 | `Ion.Extensions.Coroutines.Generators` | An early generator that only adds a `[Coroutine]` marker attribute; no other project references it. | (analyzer) | Roslyn |
 | `Ion.Extensions.Scenes` | Scenes with their own scope and schedule, run by `SceneSystem`; `CurrentScene` (`HasScene`, `SceneId`). | `AddScenes`, `UseScene`, `UseScene<TScene>` | Scenes.Abstractions |
 | `Ion.Extensions.Scenes.Abstractions` | `ISceneBuilder`, scene events (`EmitChangeScene`, `EmitChangeScene<TScene>`, `SceneTransition`), `scene.UseSystem`. | `EmitChangeScene` | Core.Abstractions |
-| `Ion.Extensions.Scenes.Generators` | Source generator for scene enums (`Scene`/`Scenes`, a `[ScenesEnum]` marker) and the `Use{Stage}<TService...>` overloads on scene builders. | (analyzer) | Roslyn |
+| `Ion.Extensions.Scenes.Generators` | Source generator for the `[ScenesEnum]` marker attribute. Not a package: ships in `Ion.Extensions.Scenes`. | (analyzer) | Roslyn |
 | `Ion.Extensions.Metrics` | Frame profiler, frame stats, frame log, Chrome traces, the `Ion` meter, the overlay. | `AddMetrics`, `UseMetrics` | Metrics.Abstractions, Graphics.Abstractions, Assets.Abstractions |
 | `Ion.Extensions.Metrics.Abstractions` | `IMetrics`, counters, gauges, histograms, span ids. | | Core.Abstractions |
 | `Ion.Extensions.Metrics.Tracy` | Live Tracy zones, frame marks and plots (native TracyClient, win-x64 and linux-x64). | `UseMetricsTracy` | Core.Abstractions, Tracy-CSharp |
@@ -106,10 +107,10 @@ composing the engine by hand, as the Scenes and Quad samples do. With them you r
 | `Ion.Extensions.Http` | The embedded HTTP/1.1 and WebSocket server core shared by the remote and web modules. | | Logging abstractions |
 | `Ion.Extensions.Web` | The web server module: generated routing, static files, push channels, `/rpc`. | `AddWeb`, `UseWeb`, `AddWebRoutes` | Web.Abstractions, `Ion.Extensions.Http`, `Ion.Core` |
 | `Ion.Extensions.Web.Abstractions` | `[Http]`, `[WebSocket]`, `[FromBody]`, `[WebJson]`, `WebRequest`/`WebResponse`, `IWebServer`. | | Core.Abstractions, Http |
-| `Ion.Extensions.Web.Generators` | Source generator: route tables, diagnostics `ION401` to `ION407`. | (analyzer) | Roslyn |
+| `Ion.Extensions.Web.Generators` | Source generator: route tables, diagnostics `ION401` to `ION407`. Not a package: ships in `Ion.Extensions.Web`. | (analyzer) | Roslyn |
 | `Ion.Extensions.Networking` | Multiplayer: replication, snapshots, messages, prediction, interpolation, lag compensation, interest, the loopback transport. | `AddNetworking`, `UseNetworking`, `AddLoopbackTransport` | Networking.Abstractions, `Ion.Extensions.Ecs`, `Ion.Core`, Metrics.Abstractions, Remote.Abstractions |
 | `Ion.Extensions.Networking.Abstractions` | `[Replicated]`, `[Predicted]`, `[Interpolated]`, `[NetworkMessage]`, `NetworkId`, `NetworkConfig`, the session, world, message and prediction interfaces. | | Core.Abstractions, Ecs.Abstractions |
-| `Ion.Extensions.Networking.Generators` | Source generator: serializers, delta encoders, registries, diagnostics `ION201` to `ION210`. | (analyzer) | Roslyn |
+| `Ion.Extensions.Networking.Generators` | Source generator: serializers, delta encoders, registries, diagnostics `ION201` to `ION210`. Not a package: ships in `Ion.Extensions.Networking.Abstractions`. | (analyzer) | Roslyn |
 | `Ion.Extensions.Networking.LiteNetLib` | The UDP transport on LiteNetLib. | `AddLiteNetLibTransport` | `Ion.Extensions.Networking`, LiteNetLib |
 | `Ion.Extensions.Remote` | The remote inspection protocol (JSON-RPC over HTTP, WebSocket and stdio). | `AddRemote`, `UseRemote` | Remote.Abstractions, Http, `Ion.Core`, Metrics, Graphics.Abstractions, Scenes |
 | `Ion.Extensions.Remote.Abstractions` | `IRemoteMethodProvider`, remote resources and events, the `Ion.Remote.IsSupported` switch. | `AddRemoteMethods`, `AddRemoteResource`, `AddRemoteEvent` | Core.Abstractions |
@@ -127,8 +128,8 @@ composing the engine by hand, as the Scenes and Quad samples do. With them you r
 
 | You want | Reference | Call |
 |---|---|---|
-| A 2D game | `Ion` | `AddIon` / `UseIon` |
-| A 2D game on entities | `Ion`, `Ion.Extensions.Ecs`, `Ion.Extensions.Ecs.Rendering` | `AddEcsRendering` / `UseEcsRendering` |
+| A 2D game | `IonEngine` | `AddIon` / `UseIon` |
+| A 2D game on entities | `IonEngine`, `Ion.Extensions.Ecs`, `Ion.Extensions.Ecs.Rendering` | `AddEcsRendering` / `UseEcsRendering` |
 | A 3D game on entities | the same | `AddEcsRendering3D` / `UseEcsRendering3D` |
 | Physics | add `Ion.Extensions.Physics2D` or `Ion.Extensions.Physics3D` | `AddPhysics2D` / `AddPhysics3D` |
 | Menus | add `Ion.Extensions.UI` | `AddUi` / `UseUi` |
@@ -137,8 +138,7 @@ composing the engine by hand, as the Scenes and Quad samples do. With them you r
 | A companion web page | add `Ion.Extensions.Web` | `AddWeb` / `UseWeb` |
 | Tests | `Ion.Testing` in the test project | `new IonTestHost().UseEntryPoint<Program>()` |
 
-The generator packages must be referenced as analyzers when you use project references (the `Ion` and `Ion.Core`
-packages bring `Ion.Generators` automatically); see [Source generators](/Ion/concepts/source-generators/).
+Each generator comes with its package. With project references, reference the generator projects as analyzers yourself; see [Source generators](/Ion/concepts/source-generators/).
 
 ## See also
 

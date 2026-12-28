@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
+    <IsPackable>true</IsPackable>
+    <Description>Ion audio abstractions: IAudioManager, ISoundEffect, AudioBus and VoiceHandle.</Description>
   </PropertyGroup>
 
   <ItemGroup>

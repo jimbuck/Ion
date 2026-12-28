@@ -13,6 +13,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Http</RootNamespace>
     <Description>Ion's embedded HTTP/1.1 and WebSocket server core, shared by the remote protocol and the web module: blocking sockets, allocation-free parsing and responses, WebSocket framing, loopback/Host/Origin/token policy, rate limits and a lock-free queue into the game thread.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Web.Tests" />

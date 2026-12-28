@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Physics3D</RootNamespace>
     <Description>Ion 3D physics abstractions: RigidBody3D, Collider3D (box, sphere, capsule, cylinder, convex hull) and Joint3D (ball socket, hinge, weld, distance) ECS components, Collision3D and Trigger3D events, ray cast and overlap query types, IPhysicsWorld3D and Physics3DConfig.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Physics3D" />

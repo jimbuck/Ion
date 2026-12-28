@@ -12,6 +12,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.UI</RootNamespace>
     <Description>Ion's UI module: AddUi()/UseUi(), an immediate-mode API (panels, rows, columns, scroll views, labels, buttons, toggles, sliders, text inputs, lists) with flex-style layout, UiTheme, nine-slices, clip rectangles, pointer/keyboard/gamepad focus navigation, and the IUiTree inspection and command surface, drawn through ISpriteBatch without per-frame allocation.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.UI.Tests" />

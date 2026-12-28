@@ -10,7 +10,7 @@
     <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(IonSource)' == ''">
-    <PackageReference Include="Ion" Version="$(IonVersion)" />
+    <PackageReference Include="IonEngine" Version="$(IonVersion)" />
     <PackageReference Include="Ion.Extensions.Ecs" Version="$(IonVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(IonSource)' != ''">

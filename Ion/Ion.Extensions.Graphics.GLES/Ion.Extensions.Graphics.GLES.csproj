@@ -6,6 +6,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Graphics.GLES</RootNamespace>
     <Description>OpenGL ES 3.1 backend of Ion's RHI on Silk.NET.OpenGLES (with ES 3.0 fallbacks): windowed through the Silk.NET window's GL context or headless through EGL (surfaceless or pbuffer), frames in flight on fence syncs, GLSL ES shaders translated at build time, PNG screenshots. The backend of the R36S handheld and the fallback wherever Vulkan is missing.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleToSuffix Include=".Tests" />

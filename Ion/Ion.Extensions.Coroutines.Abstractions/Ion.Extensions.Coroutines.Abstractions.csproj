@@ -4,6 +4,8 @@
     <IsAotCompatible>true</IsAotCompatible>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Description>Ion coroutine abstractions: ICoroutineRunner, IWait and the Wait helpers.</Description>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Waits\**" />

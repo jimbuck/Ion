@@ -157,7 +157,7 @@ The samples use `ProjectReference`s into `Ion/`, and reference the source genera
 </ItemGroup>
 ```
 
-A game of your own references the NuGet packages instead (the generator ships inside the `Ion` package). The
+A game of your own references the NuGet packages instead (the generator ships inside the `Ion.Core` package). The
 [templates](/Ion/getting-started/templates/) set that up.
 
 ## See also

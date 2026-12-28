@@ -16,13 +16,13 @@ everything, only speed does.
 
 | Generator | Ships in | Emits | Diagnostics |
 |---|---|---|---|
-| Schedule generator (`Ion.Generators`) | `Ion`, `Ion.Core` packages (as an analyzer) | `IonSchedule.g.cs`: pre-bound system descriptions, a generated schedule per application and scene, registration summaries, interceptors | `ION001` to `ION014` |
+| Schedule generator (`Ion.Generators`) | the `Ion.Core` package (as an analyzer), so also with `IonEngine` | `IonSchedule.g.cs`: pre-bound system descriptions, a generated schedule per application and scene, registration summaries, interceptors | `ION001` to `ION014` |
 | Event bus (same generator) | as above | `IonEvents.g.cs`: a closed, typed event bus for the application, compile-time event ids, `EventUsage` summaries, interceptors for `Emit` and `Reader` | `ION101` to `ION106` |
 | ECS queries (same generator) | as above | `IonQueries.g.cs`: a chunk loop for every `[Query]` method, plus component registrations for NativeAOT | `ION301` to `ION308` |
 | Public `Program` (same generator) | as above | `IonProgram.g.cs`: `public partial class Program`, so tests can name it | none |
-| Networking (`Ion.Extensions.Networking.Generators`) | referenced as an analyzer | `IonNetworking.g.cs`: a `NetSerializer<T>` (full, delta, comparison, and a blend for interpolated components) for every `[Replicated]` component and `[NetworkMessage]` struct, and a registry whose hash both peers compare in the handshake | `ION201` to `ION210` |
-| Web routes (`Ion.Extensions.Web.Generators`) | referenced as an analyzer | `IonWebRoutes.g.cs`: a static route table with a typed invoker per `[Http]` and `[WebSocket]` method | `ION401` to `ION407` |
-| Scenes (`Ion.Extensions.Scenes.Generators`) | `Ion` | A marker attribute only (`ScenesEnumAttribute`). The scene enum overloads it used to generate are ordinary generic methods now (`UseScene<TScene>`, `EmitChangeScene<TScene>`), so the schedule generator can bind them. | none |
+| Networking (`Ion.Extensions.Networking.Generators`) | the `Ion.Extensions.Networking.Abstractions` package | `IonNetworking.g.cs`: a `NetSerializer<T>` (full, delta, comparison, and a blend for interpolated components) for every `[Replicated]` component and `[NetworkMessage]` struct, and a registry whose hash both peers compare in the handshake | `ION201` to `ION210` |
+| Web routes (`Ion.Extensions.Web.Generators`) | the `Ion.Extensions.Web` package | `IonWebRoutes.g.cs`: a static route table with a typed invoker per `[Http]` and `[WebSocket]` method | `ION401` to `ION407` |
+| Scenes (`Ion.Extensions.Scenes.Generators`) | the `Ion.Extensions.Scenes` package | A marker attribute only (`ScenesEnumAttribute`). The scene enum overloads it used to generate are ordinary generic methods now (`UseScene<TScene>`, `EmitChangeScene<TScene>`), so the schedule generator can bind them. | none |
 
 All generators target `netstandard2.0` on Roslyn 4.4, so they load in any compiler from the .NET 8 SDK onwards.
 
@@ -36,8 +36,7 @@ stages), `UseScene`, `IonApplication.CreateBuilder` and `Build()`/`Run()`/
 Interceptors need two things:
 
 1. **The .NET SDK 9.0.200 or later** (Roslyn 4.12). Any .NET 10 SDK qualifies.
-2. **The `Ion.Generated` namespace in `InterceptorsNamespaces`.** The `Ion` and `Ion.Core` packages add it through their
-   build props. If you reference Ion by `ProjectReference`, add it yourself:
+2. **The `Ion.Generated` namespace in `InterceptorsNamespaces`.** The `Ion.Core` package adds it through its build props. If you reference Ion by `ProjectReference`, add it yourself:
 
 ```xml title="MyGame.csproj"
 <PropertyGroup>

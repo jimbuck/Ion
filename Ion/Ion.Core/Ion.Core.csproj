@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.2.5</Version>
     <TargetFramework>net10.0</TargetFramework>
     <IsAotCompatible>true</IsAotCompatible>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
@@ -9,6 +8,8 @@
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <Configurations>Debug;Release;DebugGenerators</Configurations>
     <RootNamespace>Ion</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>The core of the Ion game engine: the application builder, the game loop, the schedule runtime, the event bus, storage and input plumbing, with the source generator that compiles a game's schedule.</Description>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.Collections" />

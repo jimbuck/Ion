@@ -13,6 +13,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Web</RootNamespace>
     <Description>Ion's web server module: an embedded HTTP/1.1 and WebSocket server with generated routing for [Http] and [WebSocket] methods on systems, handlers on the game thread, static files, push channels, and the remote protocol at /rpc. Loopback by default, origin allow-list, bearer token for mutating endpoints, rate limits.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Web.Tests" />
@@ -27,5 +28,10 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ship the routing generator as an analyzer of this package. It does not run on this project. -->
+    <ProjectReference Include="..\Ion.Extensions.Web.Generators\Ion.Extensions.Web.Generators.csproj" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;RuntimeIdentifier;SelfContained" />
+    <None Include="..\Ion.Extensions.Web.Generators\bin\$(Configuration)\netstandard2.0\Ion.Extensions.Web.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 </Project>

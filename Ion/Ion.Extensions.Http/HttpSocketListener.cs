@@ -40,6 +40,7 @@ public sealed class HttpSocketListener : IDisposable
 	private readonly HttpListenerSettings _settings;
 	private readonly ILogger? _logger;
 	private readonly List<HttpConnection> _connections = [];
+	private int _refused;
 	private volatile bool _disposed;
 
 	/// <summary>Binds <paramref name="address"/>:<paramref name="port"/> (0 picks a free port) and starts accepting.</summary>
@@ -131,11 +132,9 @@ public sealed class HttpSocketListener : IDisposable
 				try
 				{
 					connection.WriteResponse(503, System.Text.Encoding.ASCII.GetBytes(_settings.BusyContentType), _settings.BusyBody, keepAlive: false);
+					_ = CloseRefusedAsync(connection);
 				}
 				catch (Exception ex) when (ex is IOException or SocketException)
-				{
-				}
-				finally
 				{
 					connection.Dispose();
 				}
@@ -145,6 +144,31 @@ public sealed class HttpSocketListener : IDisposable
 
 			var thread = new Thread(() => Serve(connection)) { IsBackground = true, Name = _settings.Name + " connection" };
 			thread.Start();
+		}
+	}
+
+	/// <summary>
+	/// Closes a refused connection once the client has read the answer and closed its side, or after a second. Closing with
+	/// its request unread would reset the connection, and the client could lose the answer.
+	/// </summary>
+	private async Task CloseRefusedAsync(HttpConnection connection)
+	{
+		try
+		{
+			// Under a flood of connections, close the excess at once.
+			if (Interlocked.Increment(ref _refused) > _settings.MaxConnections) return;
+			connection.Socket.Shutdown(SocketShutdown.Send);
+			using var limit = new CancellationTokenSource(1000);
+			var discarded = new byte[1024];
+			while (await connection.Socket.ReceiveAsync(discarded, limit.Token).ConfigureAwait(false) > 0) { }
+		}
+		catch (Exception ex) when (ex is SocketException or ObjectDisposedException or OperationCanceledException)
+		{
+		}
+		finally
+		{
+			Interlocked.Decrement(ref _refused);
+			connection.Dispose();
 		}
 	}
 

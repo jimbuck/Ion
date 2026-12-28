@@ -14,6 +14,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>Ion.Extensions.Networking</RootNamespace>
     <Description>Ion's multiplayer networking module: AddNetworking()/UseNetworking(), replicated components with delta-encoded snapshots, typed network messages, handshake with protocol and registry hashes and an optional join secret, per-message authority checks and rate limits, prediction and reconciliation, interpolation, lag compensation, interest management and a deterministic loopback transport with simulated latency, jitter, loss and reordering.</Description>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Ion.Extensions.Networking.Tests" />

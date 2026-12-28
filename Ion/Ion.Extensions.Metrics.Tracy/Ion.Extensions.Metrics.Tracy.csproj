@@ -13,6 +13,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Platforms>AnyCPU</Platforms>
     <RootNamespace>Ion.Extensions.Metrics.Tracy</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Live Tracy profiling for Ion games: zones, frame marks and plots through the native Tracy client (win-x64 and linux-x64).</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ion.Core.Abstractions\Ion.Core.Abstractions.csproj" />
