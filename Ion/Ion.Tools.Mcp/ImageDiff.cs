@@ -67,6 +67,6 @@ public static class ImageDiff
 	private static ImageResult Load(string path)
 	{
 		using var stream = File.OpenRead(path);
-		return ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+		return ImageResult.FromStream(new StbStream(stream), ColorComponents.RedGreenBlueAlpha);
 	}
 }

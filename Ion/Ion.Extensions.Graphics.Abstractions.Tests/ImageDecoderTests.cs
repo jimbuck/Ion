@@ -64,4 +64,16 @@ public class ImageDecoderTests
 		Assert.Throws<InvalidDataException>(() => ImageDecoder.Decode(new MemoryStream(), out _, out _));
 		Assert.Throws<InvalidDataException>(() => ImageDecoder.Decode(new MemoryStream(png[..(png.Length / 2)]), out _, out _));
 	}
+
+	[Fact]
+	public async Task JpegCutShortInsideASegment_ThrowsInsteadOfHanging()
+	{
+		// The application segment claims 0x4810 bytes, more than the file holds.
+		var data = Convert.FromBase64String(Jpeg);
+		data[4] = 0x48;
+
+		var limit = TimeSpan.FromSeconds(30);
+		await Assert.ThrowsAsync<InvalidDataException>(() => Task.Run(() => ImageDecoder.ReadSize(new MemoryStream(data))).WaitAsync(limit));
+		await Assert.ThrowsAsync<InvalidDataException>(() => Task.Run(() => ImageDecoder.Decode(new MemoryStream(data), out _, out _)).WaitAsync(limit));
+	}
 }

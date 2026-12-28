@@ -30,17 +30,9 @@ public static class ImageDecoder
 
 	private static T _guard<T>(Stream stream, Func<Stream, T> read)
 	{
-		// StbImageSharp rewinds to position 0 between format probes.
-		using var copy = stream.CanSeek && stream.Position == 0 ? null : new MemoryStream();
-		if (copy is not null)
-		{
-			stream.CopyTo(copy);
-			copy.Position = 0;
-		}
-
 		try
 		{
-			return read(copy ?? stream);
+			return read(new StbStream(stream));
 		}
 		// Damaged files surface as assorted exceptions from the decoder's internals.
 		catch (Exception ex) when (ex is not (IOException or OutOfMemoryException))
